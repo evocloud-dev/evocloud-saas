@@ -1,0 +1,979 @@
+// SPDX-License-Identifier: Apache-2.0
+// Note that this file must have no imports and all values must be concrete.
+// Reference: https://github.com/helmforgedev/charts/blob/main/charts/wordpress/values.yaml
+
+@if(!debug)
+
+package main
+
+// =============================================================================
+// WordPress Timoni Module
+// =============================================================================
+// Uses the official wordpress Docker image (Apache variant).
+// Supports MySQL subchart or external MySQL/MariaDB database.
+// https://wordpress.org/documentation/
+// =============================================================================
+
+values: {
+	// Override the chart name used in resource names
+	nameOverride: ""
+
+	// Override the full release name used in resource names
+	fullnameOverride: ""
+
+	// Labels added to every resource created by this module
+	commonLabels: {}
+
+	// Annotations added to every resource created by this module
+	commonAnnotations: {}
+
+	// Number of WordPress replicas. Keep 1 unless uploads/themes/plugins are backed by ReadWriteMany storage or an external object-storage strategy.
+	replicaCount: 1
+
+	// =============================================================================
+	// Image
+	// =============================================================================
+
+	image: {
+		// Container image repository
+		repository: "docker.io/library/wordpress"
+		// Container image tag
+		tag: "7.1.5-apache"
+		// Image pull policy
+		pullPolicy: "IfNotPresent"
+		// Configure a non-default Apache port from the selected image's `/etc/apache2` tree. Null enables this automatically when containerPorts.http != 80.
+		configureApachePort: null
+	}
+
+	// Image pull secrets for private registries
+	imagePullSecrets: []
+
+	containerPorts: {
+		// HTTP listener port configured in Apache and exposed by the WordPress container.
+		http: 80
+	}
+
+	// Synchronize WordPress core files from the selected image into an existing
+	// persistent volume while preserving wp-content, wp-config.php, and custom
+	// root files. Disable only when a custom image manages core files itself.
+	coreSync: {
+		enabled: true
+		// Allow core synchronization for a custom image repository. The custom
+		// image must provide /usr/src/wordpress and the standard shell utilities.
+		allowCustomImage: false
+	}
+
+	// =============================================================================
+	// WordPress Configuration
+	// =============================================================================
+
+	wordpress: {
+		// Full external URL of the site (auto-detected from ingress if empty)
+		// Examples: "https://blog.example.com", "http://localhost:8080"
+		siteUrl: "wordpress.example.com"
+
+		// Site title shown in the admin and browser tab
+		siteTitle: "WordPress"
+
+		// Admin username for initial setup
+		adminUser: "admin"
+
+		// Admin password (auto-generated if empty and no existingSecret)
+		adminPassword: ""
+
+		// Admin email address
+		adminEmail: "admin@example.com"
+
+		// Database table prefix
+		tablePrefix: "wp_"
+
+		// Enable WordPress debug mode (WP_DEBUG)
+		debug: false
+
+		// Force SSL for the WordPress admin area (FORCE_SSL_ADMIN)
+		forceSSLAdmin: false
+
+		// Disable the built-in theme/plugin editor from wp-admin (DISALLOW_FILE_EDIT)
+		disallowFileEdit: false
+
+		// Disable WordPress pseudo-cron. Pair with wpCron.cronJob.enabled for scheduled execution.
+		disableWpCron: false
+
+		multisite: {
+			// Enable WordPress multisite constants in wp-config.php.
+			enabled: false
+			// Multisite mode used by bootstrap when creating a new network: subdirectory or subdomain.
+			mode: "subdirectory"
+		}
+
+		// WordPress frontend memory limit (WP_MEMORY_LIMIT)
+		memoryLimit: ""
+
+		// WordPress admin memory limit (WP_MAX_MEMORY_LIMIT)
+		maxMemoryLimit: ""
+
+		// Extra PHP code injected into wp-config.php via WORDPRESS_CONFIG_EXTRA
+		// configExtra: """
+		//   define('WP_MEMORY_LIMIT', '256M');
+		//   define('WP_POST_REVISIONS', 5);
+		//   """
+		configExtra: ""
+
+		// Additional environment variables for the WordPress container
+		// extraEnv: [
+		//   {name: "PHP_MEMORY_LIMIT", value: "256M"},
+		// ]
+		extraEnv: []
+
+		// Additional envFrom sources for the WordPress container
+		// extraEnvFrom: [
+		//   {secretRef: {name: "wordpress-extra-env"}},
+		// ]
+		extraEnvFrom: []
+	}
+
+	// =============================================================================
+	// Admin Credentials
+	// =============================================================================
+
+	admin: {
+		// Use an existing secret for admin credentials
+		existingSecret: ""
+
+		// Key in the existing secret for the admin password
+		existingSecretPasswordKey: "admin-password"
+	}
+
+	// =============================================================================
+	// WordPress Bootstrap
+	// =============================================================================
+
+	bootstrap: {
+		// Install WordPress core with WP-CLI when the database is not initialized yet.
+		enabled: false
+		// Skip bootstrap when wp core is already installed.
+		skipIfInstalled: true
+		// Full site URL used by wp core install. Defaults to wordpress.siteUrl.
+		siteUrl: ""
+		// Site title used by wp core install. Defaults to wordpress.siteTitle.
+		siteTitle: ""
+		// Admin username used by wp core install. Defaults to wordpress.adminUser.
+		adminUser: ""
+		// Admin email used by wp core install. Defaults to wordpress.adminEmail.
+		adminEmail: ""
+		// Permalink structure applied after installation. Empty leaves WordPress default.
+		permalinkStructure: ""
+		// Optional locale installed and activated after core installation, for example pt_BR.
+		language: ""
+		image: {
+			// WordPress CLI image used by the bootstrap Job.
+			repository: "docker.io/library/wordpress"
+			tag:        "cli-php8.6"
+			pullPolicy: "IfNotPresent"
+		}
+		backoffLimit:            1
+		activeDeadlineSeconds:   180
+		ttlSecondsAfterFinished: 300
+		resources: {
+			requests: {
+				cpu:    "50m"
+				memory: "128Mi"
+			}
+			limits: {
+				cpu:    "500m"
+				memory: "256Mi"
+			}
+		}
+		// Additional annotations for the bootstrap Job pod. Use this to opt the Job out of sidecar injection, for example `"linkerd.io/inject": "disabled"`.
+		podAnnotations: {}
+		securityContext: {
+			allowPrivilegeEscalation: false
+			runAsNonRoot:             true
+			runAsUser:                33
+			runAsGroup:               33
+			capabilities: {
+				drop: ["ALL"]
+			}
+		}
+		// Prefer scheduling the Job on nodes already running WordPress pods. Useful with ReadWriteOnce PVCs.
+		preferWordPressPodNode: true
+	}
+
+	// =============================================================================
+	// Database
+	// =============================================================================
+	// WordPress requires MySQL or MariaDB.
+	//
+	// Mode detection (when mode is auto):
+	// 1. database.external.host or database.external.existingSecret -> external
+	// 2. mysql.enabled -> MySQL subchart
+	// 3. Fail - WordPress cannot run without a database
+	// =============================================================================
+
+	database: {
+		// Database mode: auto | external | mysql
+		mode: "auto"
+
+		external: {
+			// External database hostname
+			host: ""
+
+			// External database port
+			port: 3306
+
+			// Database name
+			name: "wordpress"
+
+			// Database username
+			username: "wordpress"
+
+			// Database password (ignored when existingSecret is set)
+			password: ""
+
+			// Existing secret for the database password
+			existingSecret: ""
+
+			// Key in the existing secret for the database password
+			existingSecretPasswordKey: "database-password"
+		}
+	}
+
+	// =============================================================================
+	// MySQL Subchart
+	// =============================================================================
+	// When mysql.enabled is true and database.mode is auto or mysql, the module
+	// deploys a MySQL instance alongside WordPress.
+	// =============================================================================
+
+	mysql: {
+		// Deploy MySQL
+		enabled: true
+
+		// MySQL architecture (standalone or replication)
+		architecture: "standalone"
+
+		image: {
+			// MySQL container image repository
+			repository: "docker.io/library/mysql"
+			// MySQL container image tag
+			tag: "26.10.0"
+			// MySQL container image digest
+			digest: ""
+			// MySQL image pull policy
+			pullPolicy: "IfNotPresent"
+		}
+
+		auth: {
+			// Database name created on first run
+			database: "wordpress"
+			// Database username created on first run
+			username: "wordpress"
+			// Database password (auto-generated if empty)
+			password: ""
+			// Root password (auto-generated if empty)
+			rootPassword: ""
+		}
+
+		primary: {
+			persistence: {
+				// Enable persistence for MySQL data
+				enabled: true
+				// PVC size for MySQL
+				size: "8Gi"
+			}
+			resources: {
+				requests: {
+					cpu:    "100m"
+					memory: "256Mi"
+				}
+				limits: {
+					cpu:    "500m"
+					memory: "1Gi"
+				}
+			}
+		}
+	}
+
+	// =============================================================================
+	// Persistence
+	// =============================================================================
+
+	persistence: {
+		// Enable persistent storage for /var/www/html
+		enabled: true
+
+		// Storage class (leave empty for cluster default)
+		storageClass: ""
+
+		// Access mode for the PVC
+		accessMode: "ReadWriteOnce"
+
+		// Size of the persistent volume
+		size: "5Gi"
+
+		// Use an existing PVC instead of creating one
+		existingClaim: ""
+
+		// Annotations for the PVC
+		annotations: {}
+	}
+
+	// =============================================================================
+	// Resources
+	// =============================================================================
+
+	// CPU and memory requests/limits for the WordPress container
+	resources: {
+		requests: {
+			cpu:    "250m"
+			memory: "256Mi"
+		}
+		limits: {
+			cpu:    "1"
+			memory: "512Mi"
+		}
+	}
+
+	// =============================================================================
+	// Security Context
+	// =============================================================================
+
+	// Pod security context
+	podSecurityContext: {
+		seccompProfile: {
+			type: "RuntimeDefault"
+		}
+	}
+
+	// Container security context for the WordPress container. The official image
+	// starts Apache as root and switches workers to www-data, so the module only
+	// blocks privilege escalation by default.
+	securityContext: {
+		allowPrivilegeEscalation: false
+		capabilities: {
+			drop: ["ALL"]
+			add: [
+				"CHOWN",
+				"DAC_OVERRIDE",
+				"FOWNER",
+				"NET_BIND_SERVICE",
+				"SETGID",
+				"SETUID",
+			]
+		}
+	}
+
+	// =============================================================================
+	// Probes
+	// =============================================================================
+
+	startupProbe: {
+		// Enable startup probe
+		enabled: true
+		// Path for HTTP GET probe
+		path:                "/wp-admin/install.php"
+		initialDelaySeconds: 15
+		periodSeconds:       10
+		timeoutSeconds:      5
+		failureThreshold:    30
+	}
+
+	livenessProbe: {
+		// Enable liveness probe
+		enabled: true
+		// Path for HTTP GET probe
+		path:                "/wp-login.php"
+		initialDelaySeconds: 0
+		periodSeconds:       15
+		timeoutSeconds:      5
+		failureThreshold:    3
+	}
+
+	readinessProbe: {
+		// Enable readiness probe
+		enabled: true
+		// Path for HTTP GET probe
+		path:                "/wp-login.php"
+		initialDelaySeconds: 0
+		periodSeconds:       10
+		timeoutSeconds:      5
+		failureThreshold:    3
+	}
+
+	// =============================================================================
+	// Service
+	// =============================================================================
+
+	service: {
+		// Service type
+		type: "ClusterIP"
+
+		// HTTP port
+		port: 80
+
+		// Annotations for the service
+		annotations: {}
+
+		// Service IP family policy: SingleStack | PreferDualStack | RequireDualStack. Empty uses cluster default.
+		ipFamilyPolicy: ""
+
+		// Ordered Service IP families: IPv4 | IPv6. Empty uses cluster default.
+		ipFamilies: []
+	}
+
+	// =============================================================================
+	// Gateway API
+	// =============================================================================
+
+	gatewayAPI: {
+		// Create an HTTPRoute. Requires Gateway API CRDs and an existing Gateway.
+		enabled: true
+		// API version for HTTPRoute
+		apiVersion: "gateway.networking.k8s.io/v1"
+		// HTTPRoute annotations
+		annotations: {}
+		// Parent Gateway references
+		parentRefs: [
+			{
+				name: "shared-gtw"
+				namespace: "evocloud-ns"
+			},
+		]
+		// - {name: "public", namespace: "gateway-system", sectionName: "https"}
+		// Optional HTTPRoute hostnames
+		hostnames: [
+			"wordpress.example.com"
+		]
+		// - "wordpress.example.com"
+		// Path matches routed to WordPress
+		matches: [
+			{
+				path: {
+					type:  "PathPrefix"
+					value: "/"
+				}
+			},
+		]
+	}
+
+	// =============================================================================
+	// Service Account
+	// =============================================================================
+
+	serviceAccount: {
+		// Create a dedicated ServiceAccount
+		create: true
+
+		// Name override (auto-generated if empty)
+		name: ""
+
+		// Annotations for the ServiceAccount
+		annotations: {}
+
+		// Mount the ServiceAccount token into workload pods. Keep false unless an extension needs Kubernetes API access.
+		automountServiceAccountToken: false
+	}
+
+	// =============================================================================
+	// Autoscaling and Availability
+	// =============================================================================
+
+	autoscaling: {
+		// Enable HorizontalPodAutoscaler. Only use with shared uploads/storage or another replicated content strategy.
+		enabled:                           false
+		minReplicas:                       2
+		maxReplicas:                       5
+		targetCPUUtilizationPercentage:    70
+		targetMemoryUtilizationPercentage: null
+	}
+
+	pdb: {
+		// Enable PodDisruptionBudget
+		enabled:        false
+		minAvailable:   1
+		maxUnavailable: null
+	}
+
+	// =============================================================================
+	// WordPress Cron
+	// =============================================================================
+
+	wpCron: {
+		cronJob: {
+			// Create a Kubernetes CronJob that calls wp-cron.php through the internal Service.
+			enabled:                    true
+			schedule:                   "*/5 * * * *"
+			suspend:                    false
+			concurrencyPolicy:          "Forbid"
+			successfulJobsHistoryLimit: 3
+			failedJobsHistoryLimit:     3
+			backoffLimit:               1
+			image: {
+				repository: "docker.io/curlimages/curl"
+				tag:        "8.23.0"
+				pullPolicy: "IfNotPresent"
+			}
+			resources: {
+				requests: {
+					cpu:    "10m"
+					memory: "32Mi"
+				}
+				limits: {
+					cpu:    "100m"
+					memory: "64Mi"
+				}
+			}
+			// Additional annotations for the wp-cron CronJob pods. Use this to opt the pods out of sidecar injection, for example `"linkerd.io/inject": "disabled"`.
+			podAnnotations: {}
+			// Node selector applied only to wp-cron CronJob pods.
+			nodeSelector: {}
+			// Affinity rules applied only to wp-cron CronJob pods.
+			affinity: {}
+			// Tolerations applied only to wp-cron CronJob pods.
+			tolerations: []
+		}
+	}
+
+	// =============================================================================
+	// Plugins and Object Cache
+	// =============================================================================
+
+	plugins: {
+		// Run an idempotent post-install/post-upgrade Job to install and activate WordPress plugins.
+		enabled: true
+		installer: {
+			// Create the plugin installer Job.
+			enabled: true
+			// WordPress CLI image used by the installer Job.
+			image: {
+				repository: "docker.io/library/wordpress"
+				tag:        "cli-php8.6"
+				pullPolicy: "IfNotPresent"
+			}
+			backoffLimit:            1
+			activeDeadlineSeconds:   60
+			ttlSecondsAfterFinished: 300
+			resources: {
+				requests: {
+					cpu:    "50m"
+					memory: "128Mi"
+				}
+				limits: {
+					cpu:    "500m"
+					memory: "256Mi"
+				}
+			}
+			// Additional annotations for the plugin installer Job pod. Use this to opt the Job out of sidecar injection, for example `"linkerd.io/inject": "disabled"`.
+			podAnnotations: {}
+			securityContext: {
+				allowPrivilegeEscalation: false
+				runAsNonRoot:             true
+				runAsUser:                33
+				runAsGroup:               33
+				capabilities: {
+					drop: ["ALL"]
+				}
+			}
+			// Prefer scheduling the Job on nodes already running WordPress pods. Useful with ReadWriteOnce PVCs.
+			preferWordPressPodNode: true
+		}
+		// Official WordPress.org plugin list. Use the plugin directory slug from wordpress.org/plugins.
+		items: []
+		// [
+		//   {slug: "classic-editor", activate: true, skipIfInstalled: true},
+		// ]
+		// Verified custom plugin ZIP artifacts. HTTPS and a SHA-256 digest are required by default.
+		custom: []
+		// [
+		//   {
+		//     name:            "company-plugin"
+		//     url:             "https://artifacts.example.com/company-plugin.zip"
+		//     sha256:          "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+		//     activate:        true
+		//     skipIfInstalled: true
+		//     authentication: {
+		//       existingSecret: "wordpress-plugin-download"
+		//       tokenKey:       "token"
+		//     }
+		//   },
+		// ]
+	}
+
+	objectCache: {
+		// Enable WordPress persistent object cache integration.
+		enabled: true
+		// Object cache provider: redis or memcached.
+		provider: "redis"
+		// Install/activate the Redis Object Cache plugin and enable the object-cache.php drop-in.
+		installPlugin: true
+		enableDropIn:  true
+		redis: {
+			// Redis mode: subchart or external.
+			mode:         "subchart"
+			architecture: "standalone"
+			image: {
+				// Redis container image repository
+				repository: "docker.io/valkey/valkey"
+				// Redis container image tag
+				tag: "9.2"
+				// Redis container image digest
+				digest: ""
+				// Redis image pull policy
+				pullPolicy: "IfNotPresent"
+			}
+			subchart: {
+				// Deploy Redis when objectCache.enabled=true.
+				enabled: true
+			}
+			external: {
+				host: ""
+			}
+			port:     6379
+			database: 0
+			prefix:   ""
+			client:   "predis"
+			scheme:   "tcp"
+			maxTtl:   null
+			auth: {
+				enabled:                   true
+				password:                  ""
+				existingSecret:            ""
+				existingSecretPasswordKey: "redis-password"
+			}
+			persistence: {
+				enabled:      true
+				storageClass: ""
+				size:         "8Gi"
+			}
+			resources: {
+				requests: {
+					cpu:    "50m"
+					memory: "64Mi"
+				}
+				limits: {
+					cpu:    "250m"
+					memory: "256Mi"
+				}
+			}
+		}
+		memcached: {
+			// Memcached mode: subchart or external.
+			mode:         "subchart"
+			architecture: "standalone"
+			replicaCount: 1
+			image: {
+				// Memcached container image repository
+				repository: "docker.io/library/memcached"
+				// Memcached container image tag
+				tag: "1.6.45"
+				// Memcached container image digest
+				digest: ""
+				// Memcached image pull policy
+				pullPolicy: "IfNotPresent"
+			}
+			subchart: {
+				// Deploy Memcached when objectCache.provider=memcached.
+				enabled: false
+			}
+			external: {
+				host: ""
+			}
+			port:           11211
+			memoryLimitMB:  64
+			maxConnections: 1024
+			threads:        4
+			maxItemSize:    "1m"
+			// Plugin used for Memcached cache wiring.
+			pluginSlug: "w3-total-cache"
+			// PHP extension expected in the WordPress image. Official wordpress images do not ship this extension.
+			requiredPhpExtension: "memcached"
+			// Allow the official WordPress image even though it does not ship the required Memcached PHP extension.
+			allowOfficialImageWithoutExtension: false
+			// Validate that the required PHP extension is loaded before installing/configuring Memcached cache.
+			validatePhpExtension: false
+			resources: {
+				requests: {
+					cpu:    "50m"
+					memory: "64Mi"
+				}
+				limits: {
+					cpu:    "250m"
+					memory: "128Mi"
+				}
+			}
+		}
+	}
+
+	// =============================================================================
+	// External Secrets Operator
+	// =============================================================================
+
+	externalSecrets: {
+		// Render ExternalSecret resources for clusters running External Secrets Operator.
+		enabled: false
+		// ExternalSecret apiVersion. Use external-secrets.io/v1 for current ESO releases.
+		apiVersion: "external-secrets.io/v1"
+		// Refresh interval for ExternalSecret resources.
+		refreshInterval: "1h"
+		secretStoreRef: {
+			// Existing SecretStore or ClusterSecretStore name.
+			name: ""
+			kind: "SecretStore"
+		}
+		target: {
+			creationPolicy: "Owner"
+		}
+		admin: {
+			// Manage the WordPress admin Secret with External Secrets Operator.
+			enabled: false
+			// Target Kubernetes Secret name. Empty defaults to <release>-admin.
+			targetName: ""
+			passwordRemoteRef: {}
+			// key: "prod/wordpress"
+			// property: "admin-password"
+		}
+		database: {
+			// Manage the WordPress external database Secret with External Secrets Operator.
+			enabled: false
+			// Target Kubernetes Secret name. Empty defaults to <release>-database.
+			targetName: ""
+			passwordRemoteRef: {}
+			// key: "prod/wordpress"
+			// property: "database-password"
+		}
+		backup: {
+			// Manage the WordPress backup S3 Secret with External Secrets Operator.
+			enabled: false
+			// Target Kubernetes Secret name. Empty defaults to <release>-backup.
+			targetName: ""
+			accessKeyRemoteRef: {}
+			// key: "prod/wordpress-backup"
+			// property: "access-key"
+			secretKeyRemoteRef: {}
+			// key: "prod/wordpress-backup"
+			// property: "secret-key"
+		}
+	}
+
+	// =============================================================================
+	// Metrics (Apache Exporter)
+	// =============================================================================
+
+	metrics: {
+		// Enable Prometheus metrics via apache-exporter sidecar
+		enabled: false
+
+		image: {
+			// apache-exporter image repository
+			repository: "docker.io/lusotycoon/apache-exporter"
+			// apache-exporter image tag
+			tag: "v1.0.8"
+			// apache-exporter pull policy
+			pullPolicy: "IfNotPresent"
+		}
+
+		// Port for the Prometheus metrics endpoint
+		port: 9117
+
+		// ServiceMonitor for Prometheus Operator
+		serviceMonitor: {
+			// Create a ServiceMonitor resource
+			enabled: false
+			// Scrape interval
+			interval: "30s"
+			// Additional labels for the ServiceMonitor
+			labels: {}
+		}
+	}
+
+	// =============================================================================
+	// Backup (CronJob + S3)
+	// =============================================================================
+	// Follows the vaultwarden backup pattern: a CronJob creates a database dump
+	// and archives wp-content, then uploads both to S3-compatible storage using
+	// the MinIO client.
+	// =============================================================================
+
+	backup: {
+		// Enable scheduled backups to S3-compatible storage
+		enabled: false
+
+		// Cron schedule for backups (default: daily at 03:00 UTC)
+		schedule: "0 3 * * *"
+
+		// Suspend the CronJob without deleting it
+		suspend: false
+
+		// Concurrency policy: Forbid, Replace, Allow
+		concurrencyPolicy: "Forbid"
+
+		// Number of successful job records to keep
+		successfulJobsHistoryLimit: 3
+
+		// Number of failed job records to keep
+		failedJobsHistoryLimit: 3
+
+		// Maximum retries per backup job
+		backoffLimit: 1
+
+		// Prefix for backup archive filenames
+		archivePrefix: "wordpress"
+
+		images: {
+			// Image used for mysqldump (must have mysqldump binary)
+			worker: "docker.io/library/mysql:8.4"
+			// Image used for file archiving (must have tar)
+			archiver: "docker.io/library/alpine:3.22"
+			// Image used for S3 upload (MinIO client)
+			uploader: "docker.io/helmforge/mc:1.0.0"
+		}
+
+		// Dedicated ServiceAccount for backup jobs
+		serviceAccount: {
+			// Create a dedicated ServiceAccount for workload identity backups
+			create: true
+			// Existing dedicated ServiceAccount name when create is false
+			name: ""
+			// Annotations for IRSA or another workload identity integration
+			annotations: {}
+			// Mount the Kubernetes API token into backup pods
+			automountServiceAccountToken: false
+		}
+
+		// Resources for backup containers
+		resources: {
+			requests: {
+				cpu:    "50m"
+				memory: "128Mi"
+			}
+			limits: {
+				cpu:    "500m"
+				memory: "256Mi"
+			}
+		}
+
+		// Additional annotations for the backup CronJob pods. Use this to opt the pods out of sidecar injection, for example `"linkerd.io/inject": "disabled"`.
+		podAnnotations: {}
+
+		s3: {
+			// S3-compatible endpoint URL
+			endpoint: ""
+
+			// Target bucket name
+			bucket: ""
+
+			// Key prefix within the bucket
+			prefix: "wordpress"
+
+			// Auto-create the bucket if it does not exist
+			createBucketIfNotExists: true
+
+			// AWS region used by workload identity
+			region: ""
+
+			// Use EKS Pod Identity or IRSA instead of static S3 credentials
+			credentialsFromPodIdentity: false
+
+			// Use an existing secret for S3 credentials
+			existingSecret: ""
+
+			// Key in the existing secret for the access key
+			existingSecretAccessKeyKey: "access-key"
+
+			// Key in the existing secret for the secret key
+			existingSecretSecretKeyKey: "secret-key"
+
+			// Inline S3 access key (ignored when existingSecret is set)
+			accessKey: ""
+
+			// Inline S3 secret key (ignored when existingSecret is set)
+			secretKey: ""
+		}
+
+		// Override database credentials for backup (uses app credentials if empty)
+		database: {
+			// Override database host for backup
+			host: ""
+			// Override database port for backup
+			port: ""
+			// Override database name for backup
+			name: ""
+			// Override database username for backup
+			username: ""
+			// Override database password for backup
+			password: ""
+			// Existing secret for backup database credentials
+			existingSecret: ""
+			// Key in existing secret for the backup database password
+			existingSecretPasswordKey: "database-password"
+			// Extra arguments for mysqldump
+			mysqldumpArgs: "--single-transaction --quick --skip-lock-tables --no-tablespaces"
+		}
+	}
+
+	// =============================================================================
+	// PHP Configuration
+	// =============================================================================
+
+	php: {
+		// Custom php.ini settings injected via ConfigMap
+		// ini: """
+		//   upload_max_filesize = 64M
+		//   post_max_size = 64M
+		//   memory_limit = 256M
+		//   max_execution_time = 300
+		//   """
+		ini: ""
+	}
+
+	// =============================================================================
+	// Scheduling
+	// =============================================================================
+
+	// Node selector for pod scheduling
+	nodeSelector: {}
+
+	// Tolerations for pod scheduling
+	tolerations: []
+
+	// Affinity rules for pod scheduling
+	affinity: {}
+
+	// Topology spread constraints
+	topologySpreadConstraints: []
+
+	// Priority class name
+	priorityClassName: ""
+
+	// Grace period for shutdown (seconds)
+	terminationGracePeriodSeconds: 30
+
+	// =============================================================================
+	// Pod-Level Metadata
+	// =============================================================================
+
+	// Additional labels for the pod
+	podLabels: {}
+
+	// Additional annotations for the pod
+	podAnnotations: {}
+
+	// =============================================================================
+	// Extra
+	// =============================================================================
+
+	// Additional volume mounts for the WordPress container
+	extraVolumeMounts: []
+
+	// Additional volumes for the pod
+	extraVolumes: []
+
+	// Additional init containers appended after the database wait and core sync
+	extraInitContainers: []
+
+	// Additional containers appended after WordPress and metrics containers
+	extraContainers: []
+
+	// Extra Kubernetes manifests to deploy alongside the module
+	extraManifests: []
+}

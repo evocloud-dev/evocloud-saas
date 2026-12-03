@@ -1,0 +1,87 @@
+// SPDX-License-Identifier: Apache-2.0
+
+package templates
+
+import (
+	corev1 "k8s.io/api/core/v1"
+)
+
+#BackupConfigMap: corev1.#ConfigMap & {
+	#config: #Config
+
+	apiVersion: "v1"
+	kind:       "ConfigMap"
+	metadata: {
+		name:      "\(#config.#fullname)-backup"
+		namespace: #config.metadata.namespace
+		labels:    #config.#labels
+		if len(#config.#commonAnnotations) > 0 {
+			annotations: #config.#commonAnnotations
+		}
+	}
+	data: {
+		"dump-database.sh": #"""
+			#!/bin/sh
+			set -e
+			TIMESTAMP=$(date +%Y%m%d-%H%M%S)
+			ARCHIVE="\#(#config.backup.archivePrefix)-db-${TIMESTAMP}.sql.gz"
+			OUT_DIR="/backup/out"
+			mkdir -p "${OUT_DIR}"
+
+			echo "Dumping database ${MYSQL_DATABASE} from ${MYSQL_HOST}:${MYSQL_PORT}..."
+			MYSQL_PWD="${MYSQL_PASSWORD}" mysqldump \
+			  -h "${MYSQL_HOST}" \
+			  -P "${MYSQL_PORT}" \
+			  -u "${MYSQL_USER}" \
+			  ${MYSQL_DUMP_EXTRA_ARGS} \
+			  "${MYSQL_DATABASE}" | gzip > "${OUT_DIR}/${ARCHIVE}"
+
+			echo "Database dump complete: ${ARCHIVE} ($(du -h "${OUT_DIR}/${ARCHIVE}" | cut -f1))"
+			echo "${OUT_DIR}/${ARCHIVE}" > "${OUT_DIR}/db-backup-file"
+			"""#
+
+		"archive-content.sh": #"""
+			#!/bin/sh
+			set -e
+			TIMESTAMP=$(date +%Y%m%d-%H%M%S)
+			ARCHIVE="\#(#config.backup.archivePrefix)-content-${TIMESTAMP}.tar.gz"
+			OUT_DIR="/backup/out"
+			mkdir -p "${OUT_DIR}"
+
+			echo "Archiving wp-content..."
+			tar -C /var/www/html -czf "${OUT_DIR}/${ARCHIVE}" wp-content
+
+			echo "Archive complete: ${ARCHIVE} ($(du -h "${OUT_DIR}/${ARCHIVE}" | cut -f1))"
+			echo "${OUT_DIR}/${ARCHIVE}" > "${OUT_DIR}/content-backup-file"
+			"""#
+
+		"upload-backup.sh": #"""
+			#!/bin/sh
+			set -e
+			OUT_DIR="/backup/out"
+
+			echo "Configuring S3 alias..."
+			if [ -n "${AWS_ROLE_ARN:-}" ] || [ -n "${AWS_WEB_IDENTITY_TOKEN_FILE:-}" ] || [ -n "${AWS_CONTAINER_CREDENTIALS_RELATIVE_URI:-}" ] || [ -n "${AWS_CONTAINER_CREDENTIALS_FULL_URI:-}" ]; then
+			  mc alias set backup "${S3_ENDPOINT}" "" ""
+			else
+			  mc alias set backup "${S3_ENDPOINT}" "${S3_ACCESS_KEY}" "${S3_SECRET_KEY}"
+			fi
+
+			if [ "${S3_CREATE_BUCKET_IF_NOT_EXISTS}" = "true" ]; then
+			  mc mb --ignore-existing "backup/${S3_BUCKET}"
+			fi
+
+			for MARKER_FILE in "${OUT_DIR}/db-backup-file" "${OUT_DIR}/content-backup-file"; do
+			  if [ -f "${MARKER_FILE}" ]; then
+			    ARCHIVE=$(cat "${MARKER_FILE}")
+			    DEST="backup/${S3_BUCKET}/${S3_PREFIX}/$(basename "${ARCHIVE}")"
+			    echo "Uploading ${ARCHIVE} to ${DEST}..."
+			    mc cp "${ARCHIVE}" "${DEST}"
+			    echo "Upload complete."
+			  fi
+			done
+
+			echo "All backups uploaded successfully."
+			"""#
+	}
+}
