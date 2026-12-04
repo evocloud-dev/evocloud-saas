@@ -1,0 +1,380 @@
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  labels:
+    app.kubernetes.io/instance: papra
+    app.kubernetes.io/managed-by: timoni
+    app.kubernetes.io/name: papra
+    app.kubernetes.io/part-of: helmforge
+    app.kubernetes.io/version: 0.0.0-devel
+  name: papra
+  namespace: default
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    action.timoni.sh/one-off: enabled
+  labels:
+    app.kubernetes.io/instance: papra
+    app.kubernetes.io/managed-by: timoni
+    app.kubernetes.io/name: papra
+    app.kubernetes.io/part-of: helmforge
+    app.kubernetes.io/version: 0.0.0-devel
+  name: papra-auth
+  namespace: default
+stringData:
+  auth-secret: c956276cb528ce9ca0d125dda6af3c95a10a5086d57bb86b510dfd5189b5c886
+type: Opaque
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    action.timoni.sh/one-off: enabled
+  labels:
+    app.kubernetes.io/instance: papra
+    app.kubernetes.io/managed-by: timoni
+    app.kubernetes.io/name: papra
+    app.kubernetes.io/part-of: helmforge
+    app.kubernetes.io/version: 0.0.0-devel
+  name: papra-bootstrap
+  namespace: default
+stringData:
+  password: e4da8f6905db79c96ac557d055859436
+type: Opaque
+---
+apiVersion: v1
+data:
+  bootstrap.mjs: |
+    // SPDX-License-Identifier: Apache-2.0
+    import assert from 'node:assert/strict';
+    import fs from 'node:fs';
+    import {createRequire} from 'node:module';
+    import {execFileSync,spawn} from 'node:child_process';
+    const require=createRequire('/app/package.json');
+    const {createClient}=await import(require.resolve('@libsql/client'));
+    fs.mkdirSync('/app/app-data/db',{recursive:true});
+    fs.mkdirSync('/app/app-data/documents',{recursive:true});
+    execFileSync('pnpm',['migrate:up:prod'],{cwd:'/app',env:process.env,stdio:'inherit',timeout:120000});
+    const db=createClient({url:process.env.DATABASE_URL,authToken:process.env.DATABASE_AUTH_TOKEN,encryptionKey:process.env.DATABASE_ENCRYPTION_KEY});
+    let count;
+    try{const result=await db.execute('SELECT COUNT(*) AS user_count FROM users');count=Number(result.rows[0].user_count);assert.ok(Number.isSafeInteger(count)&&count>=0);}finally{db.close();}
+    if(count>0){console.log('Existing instance preserved; bootstrap never resets accounts or passwords');process.exit(0);}
+    const child=spawn('node',['dist/index.js'],{cwd:'/app',env:{...process.env,SERVER_HOSTNAME:'127.0.0.1',AUTH_IS_REGISTRATION_ENABLED:'true',AUTH_FIRST_USER_AS_ADMIN:'true'},stdio:['ignore','pipe','pipe']});
+    let diagnostics='',spawnError;child.on('error',error=>{spawnError=error;});for(const stream of [child.stdout,child.stderr])stream.on('data',data=>{diagnostics=(diagnostics+data).slice(-16000);});
+    const base='http://127.0.0.1:'+process.env.PORT;
+    try{
+     const deadline=Date.now()+120000;let ready=false;
+     while(Date.now()<deadline&&child.exitCode===null&&child.signalCode===null&&!spawnError){try{const response=await fetch(base+'/api/health',{signal:AbortSignal.timeout(3000)});if(response.ok&&(await response.json()).isEverythingOk){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,200));}
+     assert.ok(ready,'Private bootstrap did not become healthy: '+(spawnError?.message??diagnostics));
+     const password=fs.readFileSync('/bootstrap-auth/password','utf8');
+     const headers={'Content-Type':'application/json',Origin:process.env.APP_BASE_URL};
+     const response=await fetch(base+'/api/auth/sign-up/email',{method:'POST',headers,body:JSON.stringify({email:process.env.BOOTSTRAP_EMAIL,name:process.env.BOOTSTRAP_NAME,password}),signal:AbortSignal.timeout(15000)});
+     assert.equal(response.status,200,'Native initial signup must succeed');
+     const login=await fetch(base+'/api/auth/sign-in/email',{method:'POST',headers,body:JSON.stringify({email:process.env.BOOTSTRAP_EMAIL,password}),signal:AbortSignal.timeout(15000)});
+     assert.equal(login.status,200,'Initial account must authenticate');
+     const cookie=login.headers.getSetCookie().map(value=>value.split(';')[0]).join('; ');assert.ok(cookie);
+     const permissionDeadline=Date.now()+30000;let administrator=false;
+     while(Date.now()<permissionDeadline){const response=await fetch(base+'/api/users/me',{headers:{Cookie:cookie},signal:AbortSignal.timeout(5000)});assert.equal(response.status,200);const {user}=await response.json();if(user.permissions.includes('bo:access')&&user.permissions.includes('users:view')){administrator=true;break;}await new Promise(r=>setTimeout(r,250));}
+     assert.ok(administrator,'Native first-user event must grant administrator permissions');
+     console.log('Initial administrator created and verified on loopback before public exposure');
+    }finally{
+     if(child.exitCode===null&&child.signalCode===null&&!spawnError){child.kill('SIGTERM');const deadline=Date.now()+30000;while(child.exitCode===null&&child.signalCode===null&&Date.now()<deadline)await new Promise(r=>setTimeout(r,100));if(child.exitCode===null&&child.signalCode===null){child.kill('SIGKILL');throw new Error('Private bootstrap server did not stop gracefully');}}
+    }
+immutable: true
+kind: ConfigMap
+metadata:
+  labels:
+    app.kubernetes.io/instance: papra
+    app.kubernetes.io/managed-by: timoni
+    app.kubernetes.io/name: papra
+    app.kubernetes.io/part-of: helmforge
+    app.kubernetes.io/version: 0.0.0-devel
+  name: papra-bootstrap-ed96cbfa
+  namespace: default
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  annotations:
+    action.timoni.sh/prune: disabled
+  labels:
+    app.kubernetes.io/instance: papra
+    app.kubernetes.io/managed-by: timoni
+    app.kubernetes.io/name: papra
+    app.kubernetes.io/part-of: helmforge
+    app.kubernetes.io/version: 0.0.0-devel
+  name: papra
+  namespace: default
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/instance: papra
+    app.kubernetes.io/managed-by: timoni
+    app.kubernetes.io/name: papra
+    app.kubernetes.io/part-of: helmforge
+    app.kubernetes.io/version: 0.0.0-devel
+  name: papra
+  namespace: default
+spec:
+  ports:
+  - name: http
+    port: 1221
+    protocol: TCP
+    targetPort: http
+  selector:
+    app.kubernetes.io/instance: papra
+    app.kubernetes.io/name: papra
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/instance: papra
+    app.kubernetes.io/managed-by: timoni
+    app.kubernetes.io/name: papra
+    app.kubernetes.io/part-of: helmforge
+    app.kubernetes.io/version: 0.0.0-devel
+  name: papra
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: papra
+      app.kubernetes.io/name: papra
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: papra
+        app.kubernetes.io/name: papra
+    spec:
+      affinity: {}
+      automountServiceAccountToken: false
+      containers:
+      - env:
+        - name: PORT
+          value: "1221"
+        - name: APP_BASE_URL
+          value: http://localhost:1221
+        - name: SERVER_HOSTNAME
+          value: 0.0.0.0
+        - name: DATABASE_URL
+          value: file:/app/app-data/db/db.sqlite
+        - name: DOCUMENT_STORAGE_DRIVER
+          value: filesystem
+        - name: DOCUMENT_STORAGE_ENCRYPTION_IS_ENABLED
+          value: "false"
+        - name: DOCUMENT_STORAGE_FILESYSTEM_ROOT
+          value: /app/app-data/documents
+        - name: PAPRA_CONFIG_DIR
+          value: /app/app-data
+        - name: TASKS_PERSISTENCE_DRIVER
+          value: libsql
+        - name: TASKS_PERSISTENCE_DRIVERS_LIBSQL_URL
+          value: file:/app/app-data/db/tasks.sqlite
+        - name: TASKS_PERSISTENCE_DRIVERS_LIBSQL_MIGRATE_WITH_PRAGMA
+          value: "true"
+        - name: TASKS_PERSISTENCE_DRIVERS_LIBSQL_POLL_INTERVAL_MS
+          value: "1000"
+        - name: PROCESS_MODE
+          value: all
+        - name: AUTH_FIRST_USER_AS_ADMIN
+          value: "false"
+        - name: AUTH_IS_REGISTRATION_ENABLED
+          value: "false"
+        - name: AUTH_PROVIDERS_EMAIL_IS_ENABLED
+          value: "true"
+        - name: AUTH_IS_EMAIL_VERIFICATION_REQUIRED
+          value: "false"
+        - name: AUTH_IS_PASSWORD_RESET_ENABLED
+          value: "false"
+        - name: BETTER_AUTH_TELEMETRY
+          value: "0"
+        - name: HOME
+          value: /home/nonroot
+        - name: XDG_CACHE_HOME
+          value: /tmp/cache
+        - name: AUTH_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: auth-secret
+              name: papra-auth
+        image: ghcr.io/papra-hq/papra:26.7.1-rootless
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /api/ping
+            port: http
+          periodSeconds: 20
+          timeoutSeconds: 5
+        name: papra
+        ports:
+        - containerPort: 1221
+          name: http
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /api/health
+            port: http
+          periodSeconds: 10
+          timeoutSeconds: 5
+        resources:
+          limits:
+            cpu: 1000m
+            memory: 1Gi
+          requests:
+            cpu: 250m
+            memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+        startupProbe:
+          failureThreshold: 60
+          httpGet:
+            path: /api/health
+            port: http
+          periodSeconds: 5
+          timeoutSeconds: 5
+        volumeMounts:
+        - mountPath: /app/app-data
+          name: workspace
+        - mountPath: /tmp
+          name: tmp
+        - mountPath: /home/nonroot
+          name: home
+      initContainers:
+      - command:
+        - node
+        - /bootstrap-script/bootstrap.mjs
+        env:
+        - name: PORT
+          value: "1221"
+        - name: APP_BASE_URL
+          value: http://localhost:1221
+        - name: SERVER_HOSTNAME
+          value: 0.0.0.0
+        - name: DATABASE_URL
+          value: file:/app/app-data/db/db.sqlite
+        - name: DOCUMENT_STORAGE_DRIVER
+          value: filesystem
+        - name: DOCUMENT_STORAGE_ENCRYPTION_IS_ENABLED
+          value: "false"
+        - name: DOCUMENT_STORAGE_FILESYSTEM_ROOT
+          value: /app/app-data/documents
+        - name: PAPRA_CONFIG_DIR
+          value: /app/app-data
+        - name: TASKS_PERSISTENCE_DRIVER
+          value: libsql
+        - name: TASKS_PERSISTENCE_DRIVERS_LIBSQL_URL
+          value: file:/app/app-data/db/tasks.sqlite
+        - name: TASKS_PERSISTENCE_DRIVERS_LIBSQL_MIGRATE_WITH_PRAGMA
+          value: "true"
+        - name: TASKS_PERSISTENCE_DRIVERS_LIBSQL_POLL_INTERVAL_MS
+          value: "1000"
+        - name: PROCESS_MODE
+          value: all
+        - name: AUTH_FIRST_USER_AS_ADMIN
+          value: "false"
+        - name: AUTH_IS_REGISTRATION_ENABLED
+          value: "false"
+        - name: AUTH_PROVIDERS_EMAIL_IS_ENABLED
+          value: "true"
+        - name: AUTH_IS_EMAIL_VERIFICATION_REQUIRED
+          value: "false"
+        - name: AUTH_IS_PASSWORD_RESET_ENABLED
+          value: "false"
+        - name: BETTER_AUTH_TELEMETRY
+          value: "0"
+        - name: HOME
+          value: /home/nonroot
+        - name: XDG_CACHE_HOME
+          value: /tmp/cache
+        - name: AUTH_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: auth-secret
+              name: papra-auth
+        - name: BOOTSTRAP_EMAIL
+          value: admin@example.test
+        - name: BOOTSTRAP_NAME
+          value: Administrator
+        image: ghcr.io/papra-hq/papra:26.7.1-rootless
+        imagePullPolicy: IfNotPresent
+        name: bootstrap
+        resources:
+          limits:
+            cpu: 1000m
+            memory: 1Gi
+          requests:
+            cpu: 250m
+            memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+        volumeMounts:
+        - mountPath: /app/app-data
+          name: workspace
+        - mountPath: /tmp
+          name: tmp
+        - mountPath: /home/nonroot
+          name: home
+        - mountPath: /bootstrap-script
+          name: bootstrap-script
+          readOnly: true
+        - mountPath: /bootstrap-auth
+          name: bootstrap-auth
+          readOnly: true
+      nodeSelector: {}
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: papra
+      terminationGracePeriodSeconds: 30
+      tolerations: []
+      volumes:
+      - name: workspace
+        persistentVolumeClaim:
+          claimName: papra
+      - emptyDir:
+          sizeLimit: 1Gi
+        name: tmp
+      - emptyDir:
+          sizeLimit: 256Mi
+        name: home
+      - configMap:
+          name: papra-bootstrap-ed96cbfa
+        name: bootstrap-script
+      - name: bootstrap-auth
+        secret:
+          defaultMode: 288
+          items:
+          - key: password
+            path: password
+          secretName: papra-bootstrap
+---
