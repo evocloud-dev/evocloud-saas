@@ -1,0 +1,572 @@
+// =============================================================================
+// Castopod Timoni Module - Default Values
+// =============================================================================
+// Focus: open-source podcast hosting platform with MariaDB and optional Redis
+// Note that this file must have no imports and all values must be concrete.
+// Reference: https://github.com/helmforgedev/charts/blob/main/charts/castopod/values.yaml
+
+@if(!debug)
+
+package main
+
+values: {
+	// Global values shared with subcharts
+	global: {}
+
+	// Override the chart name used in resource names
+	nameOverride: ""
+	// Override the full release name used in resource names
+	fullnameOverride: ""
+	// Labels added to every resource created by this module
+	commonLabels: {}
+	// Annotations added to every resource created by this module
+	commonAnnotations: {}
+
+	// =========================================================================
+	// Image
+	// =========================================================================
+
+	image: {
+		// Castopod container image
+		repository: "docker.io/castopod/castopod"
+		// Castopod image tag (pinned; floating tags are rejected)
+		tag: "1.15.7"
+		// Image pull policy
+		pullPolicy: "IfNotPresent"
+	}
+
+	// Image pull secrets for private registries
+	imagePullSecrets: []
+
+	// =========================================================================
+	// Castopod Configuration
+	// =========================================================================
+
+	castopod: {
+		// Public base URL with scheme and no trailing slash. When empty, the module
+		// uses the first Ingress host, then the first HTTPRoute hostname, then
+		// http://localhost:8080. HTTPS redirection is disabled for http:// URLs.
+		baseURL: "podcast.example.com"
+		// Base URL for media files; defaults to the base URL when empty
+		mediaBaseURL: ""
+		// FrankenPHP listener inside the container (CADDY_HTTP_PORT, 1024-65535)
+		port: 8080
+		// Admin area path segment
+		adminGateway: "cp-admin"
+		// Authentication area path segment
+		authGateway: "cp-auth"
+		// Extra environment variables for every Castopod container. CP_* variables
+		// (SMTP, S3 media, 2FA) are rendered into .env by the setup init container.
+		extraEnv: []
+		// [{
+		// 	name:  "CP_EMAIL_SMTP_HOST"
+		// 	value: "smtp.example.com"
+		// }]
+
+		admin: {
+			// Create the instance superadmin during setup when none exists. Disable
+			// to use the /cp-install web wizard instead.
+			create: true
+			// Superadmin username
+			username: "admin"
+			// Superadmin email (used to log in)
+			email: "admin@example.com"
+			// Superadmin password (at least 8 characters); generated deterministically when empty
+			password: ""
+			// Existing Secret with the superadmin password
+			existingSecret: ""
+			// Key in castopod.admin.existingSecret
+			existingSecretPasswordKey: "admin-password"
+		}
+	}
+
+	// =========================================================================
+	// Setup and Scheduler
+	// =========================================================================
+
+	setup: {
+		// Seconds the setup init container waits for MariaDB
+		databaseWaitTimeoutSeconds: 300
+		// Resources for the setup init container
+		resources: {
+			requests: {
+				cpu:    "100m"
+				memory: "128Mi"
+			}
+			limits: {
+				cpu:    "500m"
+				memory: "512Mi"
+			}
+		}
+	}
+
+	scheduler: {
+		// Run the Castopod task scheduler (spark tasks:run every minute) as a sidecar
+		enabled: true
+		// Resources for the scheduler container
+		resources: {
+			requests: {
+				cpu:    "50m"
+				memory: "128Mi"
+			}
+			limits: {
+				cpu:    "250m"
+				memory: "256Mi"
+			}
+		}
+	}
+
+	// =========================================================================
+	// Analytics
+	// =========================================================================
+
+	analytics: {
+		// Analytics salt for hashing (generated deterministically when empty)
+		salt: ""
+		// Existing secret containing the analytics salt
+		existingSecret: ""
+		// Key in the existing secret
+		existingSecretKey: "analytics-salt"
+	}
+
+	// =========================================================================
+	// Database
+	// =========================================================================
+
+	database: {
+		// External MariaDB configuration (used when mariadb.enabled is false)
+		external: {
+			// External MariaDB host
+			host: ""
+			// External MariaDB port
+			port: "3306"
+			// External database name
+			name: "castopod"
+			// External database user
+			username: "castopod"
+			// Inline database password (stored in a Secret)
+			password: ""
+			// Existing secret containing the database password
+			existingSecret: ""
+			// Key in the existing secret containing the password
+			existingSecretPasswordKey: "password"
+		}
+	}
+
+	// =========================================================================
+	// Persistence
+	// =========================================================================
+
+	persistence: {
+		// Persist /var/www/html/writable and the uploaded media in /var/www/html/public/media
+		enabled: true
+		// Use an existing PVC instead of creating one
+		existingClaim: ""
+		// Storage class for the PVC
+		storageClass: ""
+		// Access mode for the PVC
+		accessMode: "ReadWriteOnce"
+		// Size of the persistent volume
+		size: "10Gi"
+		// Annotations for the PVC
+		annotations: {}
+	}
+
+	// =========================================================================
+	// Service Account
+	// =========================================================================
+
+	serviceAccount: {
+		// Create a ServiceAccount
+		create: false
+		// ServiceAccount name
+		name: ""
+		// Annotations for the ServiceAccount
+		annotations: {}
+	}
+
+	// Mount the ServiceAccount token in the pod (Castopod does not call the Kubernetes API)
+	automountServiceAccountToken: false
+
+	// =========================================================================
+	// Service
+	// =========================================================================
+
+	service: {
+		// Service type
+		type: "ClusterIP"
+		// HTTP service port
+		port: 80
+		// Annotations for the Service
+		annotations: {}
+	}
+
+	// =========================================================================
+	// Ingress
+	// =========================================================================
+
+	ingress: {
+		// Enable ingress for Castopod
+		enabled: false
+		// Ingress class name (for example: traefik, nginx)
+		ingressClassName: "traefik"
+		// Ingress annotations
+		annotations: {}
+		// "cert-manager.io/cluster-issuer": "letsencrypt"
+		// Ingress hosts
+		hosts: []
+		// [{
+		// 	host: "podcast.example.com"
+		// 	paths: [{
+		// 		path:     "/"
+		// 		pathType: "Prefix"
+		// 	}]
+		// }]
+		// Ingress TLS configuration
+		tls: []
+		// [{
+		// 	hosts: ["podcast.example.com"]
+		// 	secretName: "castopod-tls"
+		// }]
+	}
+
+	// =========================================================================
+	// Gateway API
+	// =========================================================================
+
+	gatewayAPI: {
+		// Render Gateway API HTTPRoute resources
+		enabled: false
+		// HTTPRoute definitions routed to the Castopod Service by default
+		httpRoutes: [
+			{
+				name: "public"
+				parentRefs: [
+					{
+						name:        "shared-gtw"
+						namespace:   "evocloud-ns"
+						sectionName: "https"
+					},
+				]
+				hostnames: ["podcast.example.com"]
+			},
+		]
+	}
+
+	// =========================================================================
+	// Probes
+	// =========================================================================
+
+	probes: {
+		// HTTP path answered by the FrankenPHP server
+		path: "/healthcheck"
+		startup: {
+			// Enable the startup probe
+			enabled: true
+			// Startup probe initial delay
+			initialDelaySeconds: 5
+			// Startup probe period
+			periodSeconds: 5
+			// Startup probe timeout
+			timeoutSeconds: 3
+			// Startup probe failure threshold
+			failureThreshold: 30
+		}
+		liveness: {
+			// Enable the liveness probe
+			enabled: true
+			// Liveness probe initial delay
+			initialDelaySeconds: 0
+			// Liveness probe period
+			periodSeconds: 15
+			// Liveness probe timeout
+			timeoutSeconds: 5
+			// Liveness probe failure threshold
+			failureThreshold: 3
+		}
+		readiness: {
+			// Enable the readiness probe
+			enabled: true
+			// Readiness probe initial delay
+			initialDelaySeconds: 0
+			// Readiness probe period
+			periodSeconds: 10
+			// Readiness probe timeout
+			timeoutSeconds: 5
+			// Readiness probe failure threshold
+			failureThreshold: 3
+		}
+	}
+
+	// =========================================================================
+	// Resources and Security
+	// =========================================================================
+
+	// Resources for the Castopod container
+	resources: {
+		requests: {
+			cpu:    "250m"
+			memory: "512Mi"
+		}
+		limits: {
+			cpu:    "1000m"
+			memory: "1Gi"
+		}
+	}
+
+	// Pod security context (the image runs as www-data, uid 33)
+	podSecurityContext: {
+		runAsNonRoot:        true
+		runAsUser:           33
+		runAsGroup:          33
+		fsGroup:             33
+		fsGroupChangePolicy: "OnRootMismatch"
+		seccompProfile: {
+			type: "RuntimeDefault"
+		}
+	}
+
+	// Container security context for every Castopod container. The FrankenPHP
+	// binary carries the NET_BIND_SERVICE file capability, so the capability must
+	// stay in the bounding set for the binary to start.
+	securityContext: {
+		allowPrivilegeEscalation: false
+		capabilities: {
+			drop: ["ALL"]
+			add: ["NET_BIND_SERVICE"]
+		}
+	}
+
+	// =========================================================================
+	// S3 Backup
+	// =========================================================================
+
+	backup: {
+		// Enable scheduled backups of the data volume (writable files and media) to S3-compatible storage
+		enabled: false
+
+		// Cron schedule for backups (default: daily at 03:00 UTC)
+		schedule: "0 3 * * *"
+
+		// Suspend the CronJob without deleting it
+		suspend: false
+
+		// Concurrency policy: Forbid, Replace, Allow
+		concurrencyPolicy: "Forbid"
+
+		// Number of successful job records to keep
+		successfulJobsHistoryLimit: 3
+
+		// Number of failed job records to keep
+		failedJobsHistoryLimit: 3
+
+		// Maximum retries per backup job
+		backoffLimit: 1
+
+		// Prefix for backup archive filenames
+		archivePrefix: "castopod"
+
+		serviceAccount: {
+			// Create a dedicated ServiceAccount for backup jobs
+			create: true
+			// Existing dedicated ServiceAccount name when create is false
+			name: ""
+			// Annotations for IRSA or another workload identity integration
+			annotations: {}
+			// Mount the Kubernetes API token into backup pods
+			automountServiceAccountToken: false
+		}
+
+		images: {
+			// Image used for tar/gzip backup
+			archiver: {
+				repository: "docker.io/library/busybox"
+				tag:        "1.37"
+			}
+			// Image used for S3 upload (MinIO client)
+			uploader: {
+				repository: "docker.io/helmforge/mc"
+				tag:        "1.0.0"
+			}
+		}
+
+		// Resources for backup containers
+		resources: {}
+
+		s3: {
+			// S3-compatible endpoint URL
+			endpoint: ""
+
+			// Target bucket name
+			bucket: ""
+
+			// Key prefix within the bucket
+			prefix: "castopod"
+
+			// Auto-create the bucket if it does not exist
+			createBucketIfNotExists: true
+
+			// Use an existing secret for S3 credentials
+			existingSecret: ""
+
+			// Key in the existing secret for the access key
+			existingSecretAccessKeyKey: "access-key"
+
+			// Key in the existing secret for the secret key
+			existingSecretSecretKeyKey: "secret-key"
+
+			// Inline S3 access key (ignored when existingSecret is set)
+			accessKey: ""
+
+			// Inline S3 secret key (ignored when existingSecret is set)
+			secretKey: ""
+
+			// AWS region for ambient workload identity
+			region: ""
+
+			// Use EKS Pod Identity or IRSA instead of static S3 credentials
+			credentialsFromPodIdentity: false
+		}
+	}
+
+	// =========================================================================
+	// Scheduling
+	// =========================================================================
+
+	// Node selector for the pod
+	nodeSelector: {}
+	// Tolerations for the pod
+	tolerations: []
+	// Affinity rules for the pod
+	affinity: {}
+	// Topology spread constraints for the pod
+	topologySpreadConstraints: []
+	// Priority class name for the pod
+	priorityClassName: ""
+	// Termination grace period in seconds
+	terminationGracePeriodSeconds: 30
+
+	// Extra labels for the pod
+	podLabels: {}
+	// Extra annotations for the pod
+	podAnnotations: {}
+
+	// =========================================================================
+	// Extra
+	// =========================================================================
+
+	// Extra volumes for the pod
+	extraVolumes: []
+	// Extra volume mounts for the Castopod container
+	extraVolumeMounts: []
+
+	// Extra manifests to deploy alongside the module
+	extraManifests: []
+
+	// =========================================================================
+	// Subcharts / Components
+	// =========================================================================
+
+	mariadb: {
+		// Deploy MariaDB
+		enabled: true
+		// MariaDB architecture
+		architecture: "standalone"
+		image: {
+			repository: "docker.io/library/mariadb"
+			tag:        "13.1.2"
+			pullPolicy: "IfNotPresent"
+		}
+		auth: {
+			// Database created by MariaDB
+			database: "castopod"
+			// Database user created by MariaDB
+			username: "castopod"
+			// MariaDB password (auto-generated if empty)
+			password: ""
+		}
+		persistence: {
+			enabled:      true
+			storageClass: ""
+			accessMode:   "ReadWriteOnce"
+			size:         "8Gi"
+		}
+		resources: {
+			requests: {
+				cpu:    "250m"
+				memory: "512Mi"
+			}
+			limits: {
+				cpu:    "500m"
+				memory: "1Gi"
+			}
+		}
+		podSecurityContext: {
+			fsGroup:             999
+			fsGroupChangePolicy: "OnRootMismatch"
+			seccompProfile: {
+				type: "RuntimeDefault"
+			}
+		}
+		securityContext: {
+			allowPrivilegeEscalation: false
+			capabilities: {
+				drop: ["ALL"]
+			}
+			readOnlyRootFilesystem: false
+			runAsGroup:             999
+			runAsNonRoot:           true
+			runAsUser:              999
+		}
+	}
+
+	redis: {
+		// Deploy Redis for the Castopod cache (authentication is required by Castopod)
+		enabled: true
+		// Redis architecture
+		architecture: "standalone"
+		image: {
+			repository: "docker.io/valkey/valkey"
+			tag:        "9.2"
+			pullPolicy: "IfNotPresent"
+		}
+		auth: {
+			// Redis authentication; Castopod refuses to start with Redis but no password
+			enabled: true
+			// Redis password (auto-generated if empty)
+			password: ""
+		}
+		persistence: {
+			enabled:      true
+			storageClass: ""
+			accessMode:   "ReadWriteOnce"
+			size:         "8Gi"
+		}
+		resources: {
+			requests: {
+				cpu:    "100m"
+				memory: "128Mi"
+			}
+			limits: {
+				cpu:    "250m"
+				memory: "256Mi"
+			}
+		}
+		podSecurityContext: {
+			fsGroup: 999
+			seccompProfile: {
+				type: "RuntimeDefault"
+			}
+		}
+		securityContext: {
+			allowPrivilegeEscalation: false
+			capabilities: {
+				drop: ["ALL"]
+			}
+			readOnlyRootFilesystem: false
+			runAsGroup:             999
+			runAsNonRoot:           true
+			runAsUser:              999
+		}
+	}
+}
