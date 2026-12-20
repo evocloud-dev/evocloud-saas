@@ -98,10 +98,12 @@ import (
 		enabled: *false | bool
 	}
 
-	// Gateway API HTTPRoutes for WebSocket endpoints only.
+	// Gateway API routes (HTTPRoutes for WebSockets; TCPRoutes/UDPRoutes for native traffic).
 	gatewayAPI: {
 		enabled:    *false | bool
 		httpRoutes: *[] | [...#HTTPRouteConfig]
+		tcpRoutes:  *[] | [...#TCPRouteConfig]
+		udpRoutes:  *[] | [...#UDPRouteConfig]
 	}
 
 	// Rendezvous process settings. Starts before hbbr as a native sidecar.
@@ -294,6 +296,35 @@ import (
 		rules?:       [...#HTTPRouteRule]
 	}
 
+	#L4RouteRule: {
+		backendRefs?: [...{
+			group?:     string
+			kind?:      string
+			name!:      string & strings.MinRunes(1)
+			namespace?: string
+			port?:      int & >=1 & <=65535
+			weight?:    int & >=0 & <=1000000
+			...
+		}]
+	}
+
+	#TCPRouteConfig: {
+		name?:        string
+		component:    *"rendezvous" | "nat" | "relay"
+		labels?:      timoniv1.#Labels
+		annotations?: timoniv1.#Annotations
+		parentRefs?:  [...#HTTPRouteParentRef]
+		rules?:       [...#L4RouteRule]
+	}
+
+	#UDPRouteConfig: {
+		name?:        string
+		labels?:      timoniv1.#Labels
+		annotations?: timoniv1.#Annotations
+		parentRefs?:  [...#HTTPRouteParentRef]
+		rules?:       [...#L4RouteRule]
+	}
+
 	#ExternalSecretItem: {
 		name?:             string
 		fullnameOverride?: string
@@ -400,7 +431,7 @@ import (
 	_validateUniquePorts: list.UniqueItems() & _listenerPorts
 
 	// HTTPRoute requires websocket.enabled=true.
-	if gatewayAPI.enabled {
+	if gatewayAPI.enabled && len(gatewayAPI.httpRoutes) > 0 {
 		_validateWebsocketEnabled: true & (websocket.enabled == true)
 	}
 
@@ -414,7 +445,7 @@ import (
 		_validateNoExistingClaimWhenEphemeral: true & (persistence.existingClaim == "")
 	}
 
-	// gatewayAPI.httpRoutes effective resource names must be unique after truncation.
+	// gatewayAPI route effective resource names must be unique after truncation.
 	if gatewayAPI.enabled {
 		_httpRouteNames: [for r in gatewayAPI.httpRoutes {
 			(#Trunc63 & {
@@ -428,6 +459,32 @@ import (
 			}).out
 		}]
 		_validateUniqueHTTPRouteNames: list.UniqueItems() & _httpRouteNames
+
+		_tcpRouteNames: [for r in gatewayAPI.tcpRoutes {
+			(#Trunc63 & {
+				#in: [
+					if r.name != _|_ {
+						if r.name != "" {"\(_fullname)-\(r.name)"}
+						if r.name == "" {_fullname}
+					},
+					_fullname,
+				][0]
+			}).out
+		}]
+		_validateUniqueTCPRouteNames: list.UniqueItems() & _tcpRouteNames
+
+		_udpRouteNames: [for r in gatewayAPI.udpRoutes {
+			(#Trunc63 & {
+				#in: [
+					if r.name != _|_ {
+						if r.name != "" {"\(_fullname)-\(r.name)"}
+						if r.name == "" {_fullname}
+					},
+					_fullname,
+				][0]
+			}).out
+		}]
+		_validateUniqueUDPRouteNames: list.UniqueItems() & _udpRouteNames
 	}
 
 	// externalSecrets.items effective names must be unique and each item must define a source.
@@ -507,6 +564,18 @@ import (
 		if config.gatewayAPI.enabled {
 			for i, route in config.gatewayAPI.httpRoutes {
 				"httproute-\(i)": #HTTPRoute & {
+					#config: config
+					#route:  route
+				}
+			}
+			for i, route in config.gatewayAPI.tcpRoutes {
+				"tcproute-\(i)": #TCPRoute & {
+					#config: config
+					#route:  route
+				}
+			}
+			for i, route in config.gatewayAPI.udpRoutes {
+				"udproute-\(i)": #UDPRoute & {
 					#config: config
 					#route:  route
 				}

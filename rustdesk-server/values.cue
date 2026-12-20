@@ -66,11 +66,11 @@ values: {
 		// Expose the derived hbbs and hbbr WebSocket ports through the Service.
 		enabled: true
 	}
-	// Gateway API HTTPRoutes for WebSocket endpoints only.
+	// Gateway API routes (HTTPRoutes for WebSockets; TCPRoutes/UDPRoutes for native clients).
 	gatewayAPI: {
-		// Render HTTPRoutes; requires websocket.enabled and an existing Gateway controller.
+		// Render Gateway API routes; HTTPRoutes require websocket.enabled=true.
 		enabled: true
-		// Route definitions; component is hbbs (default) or hbbr.
+		// WebSocket HTTPRoute definitions; component is hbbs (default) or hbbr.
 		httpRoutes: [
 			{
 				name:      "id"
@@ -115,6 +115,61 @@ values: {
 					filters: []
 					omitDefaultBackend: false
 				}]
+			},
+		]
+		// Native TCP routes (gateway.networking.k8s.io/v1); component is nat (21115), rendezvous (21116), or relay (21117).
+		// sectionName must match the corresponding TCP listener name on your Gateway.
+		tcpRoutes: [
+			{
+				name:      "nat"
+				component: "nat"
+				labels: {}
+				annotations: {}
+				parentRefs: [{
+					name:        "shared-gtw"
+					namespace:   "evocloud-ns"
+					sectionName: "rustdesk-nat"
+				}]
+				rules: [{}]
+			},
+			{
+				name:      "rendezvous"
+				component: "rendezvous"
+				labels: {}
+				annotations: {}
+				parentRefs: [{
+					name:        "shared-gtw"
+					namespace:   "evocloud-ns"
+					sectionName: "rustdesk-rendezvous-tcp"
+				}]
+				rules: [{}]
+			},
+			{
+				name:      "relay"
+				component: "relay"
+				labels: {}
+				annotations: {}
+				parentRefs: [{
+					name:        "shared-gtw"
+					namespace:   "evocloud-ns"
+					sectionName: "rustdesk-relay"
+				}]
+				rules: [{}]
+			},
+		]
+		// Native UDP route (gateway.networking.k8s.io/v1) for rendezvous heartbeats (21116/UDP).
+		// sectionName must match the corresponding UDP listener name on your Gateway.
+		udpRoutes: [
+			{
+				name: "rendezvous-udp"
+				labels: {}
+				annotations: {}
+				parentRefs: [{
+					name:        "shared-gtw"
+					namespace:   "evocloud-ns"
+					sectionName: "rustdesk-rendezvous-udp"
+				}]
+				rules: [{}]
 			},
 		]
 	}

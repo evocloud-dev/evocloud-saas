@@ -22,7 +22,7 @@
   - **Relay Server (`hbbr`):** Main container running `/usr/bin/hbbr -p 21117 -k _` on TCP `21117` (relay) and optional WebSocket TCP `21119`, with configurable aggregate and per-session bandwidth limits.
 - **Service (`svc`):** Exposes the 4 native TCP/UDP ports (`nat`, `rendezvous`, `rendezvous-udp`, `relay`) plus optional WebSocket ports (`rendezvous-ws`, `relay-ws`), supporting `ClusterIP`, `NodePort`, `LoadBalancer`, `externalTrafficPolicy`, dual-stack `ipFamilyPolicy`/`ipFamilies`, and explicit `nodePorts`.
 - **Persistent Storage (`pvc`):** PersistentVolumeClaim (`1Gi`, `ReadWriteOnce`) storing SQLite peer registrations and the generated Ed25519 keypair, annotated with `action.timoni.sh/prune: disabled` when `persistence.retain: true` (or `emptyDir` when `persistence.enabled: false`).
-- **Gateway API (`httproute-*`):** Optional Gateway API `HTTPRoute` resources (`gateway.networking.k8s.io/v1`) for WebSocket endpoints (`hbbs` on `21118` and `hbbr` on `21119`) when `websocket.enabled: true` and `gatewayAPI.enabled: true`.
+- **Gateway API (`httproute-*`, `tcproute-*`, `udproute-*`):** Optional Gateway API `HTTPRoute` resources (`gateway.networking.k8s.io/v1`) for WebSocket endpoints (`hbbs` on `21118`, `hbbr` on `21119`), plus `TCPRoute` (`21115`/`21116`/`21117`) and `UDPRoute` (`21116/UDP`) resources (`gateway.networking.k8s.io/v1`) for native RustDesk traffic when `gatewayAPI.enabled: true`.
 - **External Secrets (`externalsecret-*`):** Optional External Secrets Operator `ExternalSecret` resources (`external-secrets.io/v1`) for syncing the Ed25519 identity Secret externally.
 - **ServiceAccount (`sa`):** Dedicated unprivileged Kubernetes ServiceAccount with `automountServiceAccountToken: false`.
 
@@ -100,8 +100,10 @@ timoni -n default delete rustdesk-server
 | `externalSecrets.refreshInterval` | string | `"1h"` | Default synchronization interval for ExternalSecrets |
 | `externalSecrets.items` | list | `[]` | Complete `ExternalSecret` definitions (`name`, `fullnameOverride`, `labels`, `annotations`, `spec`) |
 | `websocket.enabled` | bool | `true` | Expose derived `hbbs` (`+2`) and `hbbr` (`+2`) WebSocket ports through the Service |
-| `gatewayAPI.enabled` | bool | `true` | Render Gateway API `HTTPRoute` resources (requires `websocket.enabled: true`) |
-| `gatewayAPI.httpRoutes` | list | `id` (`hbbs`) + `relay` (`hbbr`) | Route definitions supporting `name`, `component`, `parentRefs`, `hostnames`, `rules`, `labels`, `annotations` |
+| `gatewayAPI.enabled` | bool | `true` | Render Gateway API routes (`httpRoutes` require `websocket.enabled: true`) |
+| `gatewayAPI.httpRoutes` | list | `id` (`hbbs`) + `relay` (`hbbr`) | WebSocket `HTTPRoute` definitions supporting `name`, `component`, `parentRefs`, `hostnames`, `rules`, `labels`, `annotations` |
+| `gatewayAPI.tcpRoutes` | list | `nat` (`21115`), `rendezvous` (`21116`), `relay` (`21117`) | Native `TCPRoute` (`v1`) definitions supporting `name`, `component`, `parentRefs`, `rules`, `labels`, `annotations` |
+| `gatewayAPI.udpRoutes` | list | `rendezvous-udp` (`21116/UDP`) | Native `UDPRoute` (`v1`) definitions supporting `name`, `parentRefs`, `rules`, `labels`, `annotations` |
 | `hbbs.resources` | map | `100m/64Mi` req, `1/256Mi` lim | CPU/memory requests and limits for the `hbbs` sidecar |
 | `hbbr.totalBandwidth` | int | `1024` | Aggregate relay bandwidth limit (upstream units of `1024*1024` bps) |
 | `hbbr.singleBandwidth` | int | `128` | Per-session relay bandwidth limit (upstream Mb/s units) |
