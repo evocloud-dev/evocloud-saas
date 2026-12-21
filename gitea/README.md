@@ -18,8 +18,11 @@
 - **Persistent Storage (`pvc`):** PersistentVolumeClaim (`10Gi`, `ReadWriteOnce`) mounted at `/var/lib/gitea` (`subPath: data`) and `/etc/gitea` (`subPath: config`), or an existing claim via `persistence.existingClaim`.
 - **Bundled PostgreSQL (`postgresql*`):** Optional companion `StatefulSet` (`docker.io/library/postgres:18.7-trixie`, UID/GID `999`, `8Gi` PVC), headless and ClusterIP `Service`s, `ConfigMap`s (`postgresql.conf`, `pg_hba.conf`, `01-init-users.sh`), and `Secret` (`<name>-postgresql-auth`) when `postgresql.enabled: true`.
 - **Bundled MySQL (`mysql*`):** Optional companion `StatefulSet` (`docker.io/library/mysql:26.10.0`, UID/GID `999`, `8Gi` PVC), headless and ClusterIP `Service`s, `ConfigMap`s (`my.cnf`, `00-bootstrap-users.sh`), and `Secret` (`<name>-mysql-auth`) when `mysql.enabled: true`.
-- **Secrets (`databaseSecret`, `adminSecret`, `backupS3Secret`, `backupDbSecret`):** Managed `Opaque` Secrets using `stringData` for database credentials, admin bootstrap credentials, S3 backup keys, and backup database password overrides (skipped when corresponding `existingSecret` values are set).
-- **Gateway API (`httpRoute`):** Optional `gateway.networking.k8s.io/v1` `HTTPRoute` supporting `parentRefs`, `hostnames`, `path`/`pathType`, and custom `rules`.
+- **CloudNativePG (`cnpgCluster`, `cnpgSecret`):** Optional `postgresql.cnpg.io/v1` `Cluster` (`ghcr.io/cloudnative-pg/postgresql:18.0`, default 3 HA instances, optional WAL storage and `PodMonitor`) and `kubernetes.io/basic-auth` Secret when `cloudnativePG.enabled: true`.
+- **Valkey (`valkey*`):** Optional Valkey (`docker.io/valkey/valkey:8.1-alpine`, UID/GID `999`) cache/session/queue `StatefulSet`, headless and ClusterIP `Service`s, ACL auth `Secret`, and optional `redis_exporter` Prometheus sidecar when `valkey.enabled: true` (automatically wires `GITEA__cache__*`, `GITEA__session__*`, and `GITEA__queue__*`).
+- **Secrets (`databaseSecret`, `adminSecret`, `gpgSecret`, `metricsSecret`, `backupS3Secret`, `backupDbSecret`):** Managed `Opaque` Secrets using `stringData` for database credentials, admin bootstrap credentials, GPG commit signing keys, metrics bearer token, S3 backup keys, and backup database password overrides.
+- **Gateway API (`httpRoute`, `tcpRoute`, `backendTLSPolicy`, `clientSettingsPolicy`):** Optional `gateway.networking.k8s.io/v1` `HTTPRoute` (HTTP), `TCPRoute` (SSH), `BackendTLSPolicy`, and NGINX Gateway Fabric `ClientSettingsPolicy`.
+- **Observability & Resilience (`serviceMonitor`, `pdb`):** Optional `monitoring.coreos.com/v1` `ServiceMonitor` (with optional Bearer token auth) and `policy/v1` `PodDisruptionBudget`.
 - **External Secrets (`externalSecret`):** Optional External Secrets Operator `ExternalSecret` (`external-secrets.io/v1`) for syncing admin credentials, with a built-in drift guard requiring `admin.existingSecret`.
 - **Backup (`backupCm`, `backupCronJob`, `backupSa`):** Optional database-aware `CronJob` (SQLite tar archive, `pg_dump`, or `mysqldump`) uploading to S3-compatible storage via `mc`, paired with a scripts `ConfigMap` and dedicated `ServiceAccount` for workload identity.
 - **ServiceAccount (`sa`):** Optional dedicated Kubernetes ServiceAccount with `automountServiceAccountToken: false`.
@@ -111,11 +114,17 @@ timoni -n default delete gitea
 | `gitea.disableRegistration` | bool | `false` | Disable user self-registration |
 | `gitea.requireSignIn` | bool | `false` | Require sign-in to view any page |
 | `gitea.extraEnv` | list | `[]` | Extra environment variables in `GITEA__SECTION__KEY` format |
+| `gitea.envFrom` | list | `[]` | Extra `envFrom` ConfigMap/Secret sources for the Gitea container |
+| `gitea.config` | map | `{}` | Arbitrary `app.ini` section/key overrides mapped to `GITEA__<section>__<key>` |
+| `gitea.metrics` | map | `enabled: false` | Prometheus metrics endpoint, optional bearer token, and `ServiceMonitor` |
+| `gitea.gpg` | map | `enabled: false` | GPG commit signing key Secret (`gpgHome`, `privateKey`, or `existingSecret`) |
+| `gitea.ldap` | list | `[]` | LDAP / Active Directory auth sources provisioned via `configure-gitea` initContainer |
+| `gitea.oauth` | list | `[]` | OAuth2 / OIDC auth sources provisioned via `configure-gitea` initContainer |
 | `admin.username` | string | `""` | Admin username for bootstrap |
 | `admin.password` | string | `""` | Admin password (ignored when `admin.existingSecret` is set) |
 | `admin.email` | string | `""` | Admin email address |
 | `admin.existingSecret` | string | `""` | Existing Secret with keys `admin-username`, `admin-password`, `admin-email` |
-| `database.mode` | string | `"auto"` | Database selection mode (`auto`, `sqlite`, `external`, `postgresql`, `mysql`) |
+| `database.mode` | string | `"auto"` | Database selection mode (`auto`, `sqlite`, `external`, `cloudnativepg`, `postgresql`, `mysql`) |
 | `database.sqlite.file` | string | `"/var/lib/gitea/data/gitea.db"` | SQLite database file path inside the data volume |
 | `database.external.vendor` | string | `"postgres"` | External database vendor (`postgres` or `mysql`) |
 | `database.external.host` | string | `""` | External database hostname |
@@ -161,6 +170,13 @@ timoni -n default delete gitea
 | `gateway.hostnames` | list | `["git.example.com"]` | HTTPRoute hostnames |
 | `gateway.path` / `gateway.pathType` | string | `"/"`, `"PathPrefix"` | Default HTTPRoute match when `gateway.rules` is empty |
 | `gateway.rules` | list | `PathPrefix` `/` rule | Custom Gateway API `HTTPRoute` rules |
+| `gateway.tcpRoute` | map | `enabled: false` | Optional Gateway API `TCPRoute` for SSH traffic |
+| `gateway.backendTLSPolicy` | map | `enabled: false` | Optional Gateway API `BackendTLSPolicy` for encrypted backend traffic |
+| `gateway.clientSettingsPolicy` | map | `enabled: false` | Optional NGINX Gateway Fabric `ClientSettingsPolicy` |
+| `valkey.enabled` | bool | `false` | Deploy Valkey cache/session/queue backend (`docker.io/valkey/valkey:8.1-alpine`) |
+| `cloudnativePG.enabled` | bool | `false` | Provision a CloudNativePG `Cluster` (`ghcr.io/cloudnative-pg/postgresql:18.0`) |
+| `podDisruptionBudget.enabled` | bool | `false` | Render a `policy/v1` `PodDisruptionBudget` (`minAvailable` / `maxUnavailable`) |
+| `clusterDomain` | string | `"cluster.local"` | Cluster DNS domain for internal service addresses |
 | `serviceAccount.create` | bool | `false` | Create a dedicated ServiceAccount |
 | `serviceAccount.name` | string | `""` | Existing account name or custom created name |
 | `serviceAccount.annotations` | map | `{}` | ServiceAccount annotations |
@@ -276,3 +292,4 @@ Security validation performed via [Kubesec](https://kubesec.io) static analysis 
 |---|---|---|---|
 | Gitea (`gitea`) | Deployment | 11 points | ✅ |
 | PostgreSQL (`gitea-postgresql`) | StatefulSet | 13 points | ✅ |
+| Valkey (`gitea-valkey`) | StatefulSet | 13 points | ✅ |

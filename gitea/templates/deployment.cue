@@ -34,11 +34,24 @@ import (
 				if len(#config.imagePullSecrets) > 0 {
 					imagePullSecrets: #config.imagePullSecrets
 				}
-				serviceAccountName:           #config.#serviceAccountName
-				automountServiceAccountToken: #config.serviceAccount.automountServiceAccountToken
-				securityContext:              #config.podSecurityContext
+				serviceAccountName:            #config.#serviceAccountName
+				automountServiceAccountToken:  #config.serviceAccount.automountServiceAccountToken
+				securityContext:               #config.podSecurityContext
+				terminationGracePeriodSeconds: #config.terminationGracePeriodSeconds
+				if #config.priorityClassName != "" {
+					priorityClassName: #config.priorityClassName
+				}
+				if #config.schedulerName != "" {
+					schedulerName: #config.schedulerName
+				}
+				if #config.dnsConfig != _|_ {
+					dnsConfig: #config.dnsConfig
+				}
+				if len(#config.hostAliases) > 0 {
+					hostAliases: #config.hostAliases
+				}
 
-				if (#config.persistence.enabled && #config.volumePermissions.enabled) || #config.#databaseMode != "sqlite" {
+				if (#config.persistence.enabled && #config.volumePermissions.enabled) || #config.#databaseMode != "sqlite" || len(#config.gitea.ldap) > 0 || len(#config.gitea.oauth) > 0 {
 					initContainers: [
 						if #config.persistence.enabled && #config.volumePermissions.enabled {
 							{
@@ -87,6 +100,125 @@ import (
 								]
 							}
 						},
+						if len(#config.gitea.ldap) > 0 || len(#config.gitea.oauth) > 0 {
+							{
+								name:            "configure-gitea"
+								image:           #config.image.reference
+								imagePullPolicy: #config.image.pullPolicy
+								securityContext: #config.securityContext
+								command:         ["/bin/bash", "/usr/sbinx/configure_gitea.sh"]
+								env: [
+									{
+										name:  "GITEA_APP_INI"
+										value: "/etc/gitea/app.ini"
+									},
+									{
+										name:  "GITEA__server__APP_DATA_PATH"
+										value: "/var/lib/gitea/data"
+									},
+									{
+										name:  "GITEA__database__DB_TYPE"
+										value: #config.#dbType
+									},
+									if #config.#databaseMode != "sqlite" {
+										{
+											name:  "GITEA__database__HOST"
+											value: #config.#dbHostPort
+										}
+									},
+									if #config.#databaseMode != "sqlite" {
+										{
+											name:  "GITEA__database__NAME"
+											value: #config.#databaseName
+										}
+									},
+									if #config.#databaseMode != "sqlite" {
+										{
+											name:  "GITEA__database__USER"
+											value: #config.#databaseUsername
+										}
+									},
+									if #config.#databaseMode != "sqlite" {
+										{
+											name: "GITEA__database__PASSWD"
+											valueFrom: secretKeyRef: {
+												name: #config.#databaseSecretName
+												key:  #config.#databaseSecretKey
+											}
+										}
+									},
+									for idx, v in #config.gitea.ldap if v.existingSecret != "" {
+										{
+											name: "GITEA_LDAP_BIND_DN_\(idx)"
+											valueFrom: secretKeyRef: {
+												name: v.existingSecret
+												key:  "bindDn"
+											}
+										}
+									},
+									for idx, v in #config.gitea.ldap if v.existingSecret != "" {
+										{
+											name: "GITEA_LDAP_PASSWORD_\(idx)"
+											valueFrom: secretKeyRef: {
+												name: v.existingSecret
+												key:  "bindPassword"
+											}
+										}
+									},
+									for idx, v in #config.gitea.ldap if v.existingSecret == "" {
+										{
+											name:  "GITEA_LDAP_BIND_DN_\(idx)"
+											value: v.bindDn
+										}
+									},
+									for idx, v in #config.gitea.ldap if v.existingSecret == "" {
+										{
+											name:  "GITEA_LDAP_PASSWORD_\(idx)"
+											value: v.bindPassword
+										}
+									},
+									for idx, v in #config.gitea.oauth if v.existingSecret != "" {
+										{
+											name: "GITEA_OAUTH_KEY_\(idx)"
+											valueFrom: secretKeyRef: {
+												name: v.existingSecret
+												key:  "key"
+											}
+										}
+									},
+									for idx, v in #config.gitea.oauth if v.existingSecret != "" {
+										{
+											name: "GITEA_OAUTH_SECRET_\(idx)"
+											valueFrom: secretKeyRef: {
+												name: v.existingSecret
+												key:  "secret"
+											}
+										}
+									},
+								]
+								volumeMounts: [
+									if #config.persistence.enabled {
+										{
+											name:      "data"
+											mountPath: "/var/lib/gitea"
+											subPath:   "data"
+										}
+									},
+									if #config.persistence.enabled {
+										{
+											name:      "data"
+											mountPath: "/etc/gitea"
+											subPath:   "config"
+										}
+									},
+									{
+										name:      "init-scripts"
+										mountPath: "/usr/sbinx"
+										readOnly:  true
+									},
+								]
+							}
+						},
 					]
 				}
 
@@ -117,9 +249,15 @@ import (
 									name:          "ssh"
 									containerPort: #config.gitea.sshPort
 									protocol:      "TCP"
+									if #config.service.ssh.hostPort != _|_ {
+										hostPort: #config.service.ssh.hostPort
+									}
 								}
 							},
 						]
+						if len(#config.gitea.envFrom) > 0 {
+							envFrom: #config.gitea.envFrom
+						}
 						env: [
 							{
 								name:  "GITEA_APP_INI"
@@ -214,6 +352,60 @@ import (
 									}
 								}
 							},
+							if #config.valkey.enabled {
+								{
+									name:  "GITEA__queue__TYPE"
+									value: "redis"
+								}
+							},
+							if #config.valkey.enabled {
+								{
+									name:  "GITEA__queue__CONN_STR"
+									value: #config.#valkeyConnStr
+								}
+							},
+							if #config.valkey.enabled {
+								{
+									name:  "GITEA__session__PROVIDER"
+									value: "redis"
+								}
+							},
+							if #config.valkey.enabled {
+								{
+									name:  "GITEA__session__PROVIDER_CONFIG"
+									value: #config.#valkeyConnStr
+								}
+							},
+							if #config.valkey.enabled {
+								{
+									name:  "GITEA__cache__ADAPTER"
+									value: "redis"
+								}
+							},
+							if #config.valkey.enabled {
+								{
+									name:  "GITEA__cache__HOST"
+									value: #config.#valkeyConnStr
+								}
+							},
+							if #config.gitea.metrics.enabled {
+								{
+									name:  "GITEA__metrics__ENABLED"
+									value: "true"
+								}
+							},
+							if #config.gitea.metrics.enabled && #config.gitea.metrics.token != "" {
+								{
+									name:  "GITEA__metrics__TOKEN"
+									value: #config.gitea.metrics.token
+								}
+							},
+							for section, keys in #config.gitea.config for k, v in keys {
+								{
+									name:  "GITEA__\(section)__\(k)"
+									value: "\(v)"
+								}
+							},
 							for e in #config.gitea.extraEnv {e},
 						]
 						if #config.startupProbe.enabled {
@@ -256,29 +448,60 @@ import (
 							resources: #config.resources
 						}
 						securityContext: #config.securityContext
-						if #config.persistence.enabled {
+						if #config.persistence.enabled || #config.gitea.gpg.enabled || len(#config.extraVolumeMounts) > 0 {
 							volumeMounts: [
-								{
-									name:      "data"
-									mountPath: "/var/lib/gitea"
-									subPath:   "data"
+								if #config.persistence.enabled {
+									{
+										name:      "data"
+										mountPath: "/var/lib/gitea"
+										subPath:   "data"
+									}
 								},
-								{
-									name:      "data"
-									mountPath: "/etc/gitea"
-									subPath:   "config"
+								if #config.persistence.enabled {
+									{
+										name:      "data"
+										mountPath: "/etc/gitea"
+										subPath:   "config"
+									}
 								},
+								if #config.gitea.gpg.enabled {
+									{
+										name:      "gpg-key"
+										mountPath: "/tmp/gpg"
+										readOnly:  true
+									}
+								},
+								for vm in #config.extraVolumeMounts {vm},
 							]
 						}
 					},
+					for c in #config.extraContainers {c},
 				]
 
-				if #config.persistence.enabled {
+				if #config.persistence.enabled || #config.gitea.gpg.enabled || len(#config.gitea.ldap) > 0 || len(#config.gitea.oauth) > 0 || len(#config.extraVolumes) > 0 {
 					volumes: [
-						{
-							name: "data"
-							persistentVolumeClaim: claimName: #config.#pvcName
+						if #config.persistence.enabled {
+							{
+								name: "data"
+								persistentVolumeClaim: claimName: #config.#pvcName
+							}
 						},
+						if #config.gitea.gpg.enabled {
+							{
+								name: "gpg-key"
+								secret: secretName: #config.#gpgSecretName
+							}
+						},
+						if len(#config.gitea.ldap) > 0 || len(#config.gitea.oauth) > 0 {
+							{
+								name: "init-scripts"
+								secret: {
+									secretName:  "\(#config.#fullname)-init"
+									defaultMode: 0o755
+								}
+							}
+						},
+						for v in #config.extraVolumes {v},
 					]
 				}
 				if len(#config.nodeSelector) > 0 {
@@ -289,6 +512,9 @@ import (
 				}
 				if len(#config.tolerations) > 0 {
 					tolerations: #config.tolerations
+				}
+				if len(#config.topologySpreadConstraints) > 0 {
+					topologySpreadConstraints: #config.topologySpreadConstraints
 				}
 			}
 		}

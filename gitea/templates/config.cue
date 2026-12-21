@@ -59,6 +59,9 @@ import (
 	// Additional annotations for the Gitea pod.
 	podAnnotations: *{} | timoniv1.#Annotations
 
+	// Cluster DNS domain (mirrors helm-gitea clusterDomain).
+	clusterDomain: *"cluster.local" | string
+
 	// Core Gitea application settings.
 	gitea: {
 		appName:             *"Gitea: Git with a cup of tea" | string
@@ -70,6 +73,39 @@ import (
 		disableRegistration: *false | bool
 		requireSignIn:       *false | bool
 		extraEnv:            *[] | [...corev1.#EnvVar]
+		envFrom:             *[] | [...corev1.#EnvFromSource]
+		// Arbitrary app.ini overrides mapped to GITEA__<section>__<key> env vars (mirrors helm-gitea gitea.config).
+		config: *{} | {[string]: {[string]: string | int | bool}}
+		// Prometheus metrics and ServiceMonitor (mirrors helm-gitea gitea.metrics).
+		metrics: {
+			enabled: *false | bool
+			token:   *"" | string
+			serviceMonitor: {
+				enabled:          *false | bool
+				additionalLabels: *{} | timoniv1.#Labels
+				interval:         *"" | string
+				relabelings:      *[] | [...{...}]
+				scheme:           *"" | string
+				scrapeTimeout:    *"" | string
+				tlsConfig:        *{} | {...}
+			}
+		}
+		// GPG commit signing Secret (mirrors helm-gitea secrets.gpg).
+		gpg: {
+			enabled: *false | bool
+			existingSecret: {
+				enabled:       *false | bool
+				secretName:    *"" | string
+				gpgHomeKey:    *"gpgHome" | string
+				privateKeyKey: *"privateKey" | string
+			}
+			gpgHome:    *"/var/lib/gitea/git/.gnupg" | string
+			privateKey: *"" | string
+		}
+		// LDAP / Active Directory auth sources (mirrors helm-gitea gitea.ldap).
+		ldap: *[] | [...#GiteaLdap]
+		// OAuth2 / OIDC auth sources (mirrors helm-gitea gitea.oauth).
+		oauth: *[] | [...#GiteaOauth]
 	}
 
 	// Admin user bootstrap configuration.
@@ -82,7 +118,7 @@ import (
 
 	// Database configuration.
 	database: {
-		mode: *"auto" | "sqlite" | "external" | "postgresql" | "mysql"
+		mode: *"auto" | "sqlite" | "external" | "postgresql" | "mysql" | "cloudnativepg"
 		sqlite: {
 			file: *"/var/lib/gitea/data/gitea.db" | string
 		}
@@ -293,20 +329,36 @@ import (
 	// Services.
 	service: {
 		http: {
-			type:            *"ClusterIP" | "NodePort" | "LoadBalancer" | "ExternalName"
-			port:            *3000 | int & >0 & <=65535
-			annotations:     *{} | timoniv1.#Annotations
-			ipFamilyPolicy?: "SingleStack" | "PreferDualStack" | "RequireDualStack"
-			ipFamilies:      *[] | [...("IPv4" | "IPv6")]
+			type:                     *"ClusterIP" | "NodePort" | "LoadBalancer" | "ExternalName"
+			port:                     *3000 | int & >0 & <=65535
+			clusterIP?:               string
+			loadBalancerIP?:          string
+			nodePort:                 *"" | "" | (int & >=30000 & <=32767)
+			externalTrafficPolicy?:   "Cluster" | "Local"
+			externalIPs:              *[] | [...string]
+			loadBalancerSourceRanges: *[] | [...string]
+			loadBalancerClass?:       string
+			annotations:              *{} | timoniv1.#Annotations
+			labels:                   *{} | timoniv1.#Labels
+			ipFamilyPolicy?:          "SingleStack" | "PreferDualStack" | "RequireDualStack"
+			ipFamilies:               *[] | [...("IPv4" | "IPv6")]
 		}
 		ssh: {
-			enabled:         *true | bool
-			type:            *"ClusterIP" | "NodePort" | "LoadBalancer" | "ExternalName"
-			port:            *2222 | int & >0 & <=65535
-			nodePort:        *"" | "" | (int & >=30000 & <=32767)
-			annotations:     *{} | timoniv1.#Annotations
-			ipFamilyPolicy?: "SingleStack" | "PreferDualStack" | "RequireDualStack"
-			ipFamilies:      *[] | [...("IPv4" | "IPv6")]
+			enabled:                  *true | bool
+			type:                     *"ClusterIP" | "NodePort" | "LoadBalancer" | "ExternalName"
+			port:                     *2222 | int & >0 & <=65535
+			clusterIP?:               string
+			loadBalancerIP?:          string
+			nodePort:                 *"" | "" | (int & >=30000 & <=32767)
+			hostPort?:                int & >0 & <=65535
+			externalTrafficPolicy?:   "Cluster" | "Local"
+			externalIPs:              *[] | [...string]
+			loadBalancerSourceRanges: *[] | [...string]
+			loadBalancerClass?:       string
+			annotations:              *{} | timoniv1.#Annotations
+			labels:                   *{} | timoniv1.#Labels
+			ipFamilyPolicy?:          "SingleStack" | "PreferDualStack" | "RequireDualStack"
+			ipFamilies:               *[] | [...("IPv4" | "IPv6")]
 		}
 	}
 
@@ -367,10 +419,135 @@ import (
 		}
 	}
 
-	// Pod scheduling.
-	nodeSelector: *{} | {[string]: string}
-	tolerations:  *[] | [...corev1.#Toleration]
-	affinity?:    corev1.#Affinity
+	// Pod scheduling & deployment tuning (mirrors helm-gitea deployment.*).
+	nodeSelector:                  *{} | {[string]: string}
+	tolerations:                   *[] | [...corev1.#Toleration]
+	affinity?:                     corev1.#Affinity
+	priorityClassName:             *"" | string
+	schedulerName:                 *"" | string
+	topologySpreadConstraints:     *[] | [...corev1.#TopologySpreadConstraint]
+	dnsConfig?:                    corev1.#PodDNSConfig
+	hostAliases:                   *[] | [...corev1.#HostAlias]
+	terminationGracePeriodSeconds: *60 | int & >=0
+	extraContainers:               *[] | [...corev1.#Container]
+	extraVolumes:                  *[] | [...corev1.#Volume]
+	extraVolumeMounts:             *[] | [...corev1.#VolumeMount]
+
+	// PodDisruptionBudget (mirrors helm-gitea podDisruptionBudget).
+	podDisruptionBudget: {
+		enabled:         *false | bool
+		minAvailable?:   int | string
+		maxUnavailable?: int | string
+	}
+
+	// CloudNativePG Cluster (mirrors helm-gitea cloudnativePG).
+	cloudnativePG: {
+		enabled:     *false | bool
+		annotations: *{} | timoniv1.#Annotations
+		labels:      *{} | timoniv1.#Labels
+		image: {
+			registry:   *"ghcr.io" | string
+			repository: *"cloudnative-pg/postgresql" | string
+			tag:        *"18.0" | string
+		}
+		instances: *3 | int & >=1
+		credentials: {
+			database: *"gitea" | string
+			username: *"gitea" | string
+			existingSecret: {
+				enabled:     *false | bool
+				secretName:  *"" | string
+				passwordKey: *"password" | string
+			}
+			new: {
+				annotations: *{} | timoniv1.#Annotations
+				labels:      *{} | timoniv1.#Labels
+				password:    *"gitea" | string
+			}
+		}
+		postgresql: {
+			parameters: *{} | {[string]: string}
+		}
+		storage: {
+			size:         *"10Gi" | string
+			storageClass: *"" | string
+		}
+		walStorage: {
+			enabled:      *false | bool
+			size:         *"2Gi" | string
+			storageClass: *"" | string
+		}
+		affinity?:                 corev1.#Affinity
+		priorityClassName:         *"" | string
+		monitoring: enablePodMonitor: *false | bool
+		resources?:                corev1.#ResourceRequirements
+		topologySpreadConstraints: *[] | [...corev1.#TopologySpreadConstraint]
+	}
+
+	// Valkey cache/session/queue backend (mirrors helm-gitea valkey).
+	valkey: {
+		enabled: *false | bool
+		image: {
+			registry:   *"docker.io" | string
+			repository: *"valkey/valkey" | string
+			tag:        *"8.1-alpine" | string
+			pullPolicy: *"IfNotPresent" | "Always" | "Never"
+		}
+		auth: {
+			enabled: *true | bool
+			aclUsers: default: {
+				permissions: *"~* &* +@all" | string
+				password:    *"changeme" | string
+			}
+		}
+		service: {
+			port: *6379 | int & >0 & <=65535
+		}
+		dataStorage: {
+			enabled:       *false | bool
+			className:     *"" | string
+			requestedSize: *"8Gi" | string
+		}
+		replica: {
+			enabled:  *false | bool
+			replicas: *3 | int & >=1
+		}
+		podSecurityContext: corev1.#PodSecurityContext & {
+			fsGroup:             *999 | int
+			fsGroupChangePolicy: *"OnRootMismatch" | "Always"
+			seccompProfile: {
+				type: *"RuntimeDefault" | "Localhost" | "Unconfined"
+			}
+		}
+		securityContext: corev1.#SecurityContext & {
+			allowPrivilegeEscalation: *false | bool
+			capabilities: {
+				drop: *["ALL"] | [...string]
+			}
+			readOnlyRootFilesystem: *false | bool
+			runAsGroup:             *999 | int
+			runAsNonRoot:           *true | bool
+			runAsUser:              *999 | int
+		}
+		resources: corev1.#ResourceRequirements & {
+			requests: {
+				cpu:    *"100m" | string
+				memory: *"128Mi" | string
+			}
+			limits: {
+				cpu:    *"500m" | string
+				memory: *"512Mi" | string
+			}
+		}
+		metrics: {
+			enabled: *false | bool
+			exporter: image: {
+				registry:   *"ghcr.io" | string
+				repository: *"oliver006/redis_exporter" | string
+				tag:        *"v1.67.0" | string
+			}
+		}
+	}
 
 	// Extra Kubernetes manifests.
 	extraManifests: *[] | [...{
@@ -383,15 +560,37 @@ import (
 		...
 	}]
 
-	// Gateway API HTTPRoute.
+	// Gateway API HTTPRoute, TCPRoute, BackendTLSPolicy, and ClientSettingsPolicy.
 	gateway: {
 		enabled:     *false | bool
 		annotations: *{} | timoniv1.#Annotations
+		tls:         *false | bool
 		parentRefs:  *[] | [...#GatewayParentRef]
 		hostnames:   *[] | [...string]
 		path:        *"/" | string
 		pathType:    *"PathPrefix" | "Exact" | "RegularExpression"
 		rules:       *[] | [...#GatewayRule]
+		tcpRoute: {
+			enabled:     *false | bool
+			annotations: *{} | timoniv1.#Annotations
+			labels:      *{} | timoniv1.#Labels
+			parentRefs:  *[] | [...#GatewayParentRef]
+			rules:       *[] | [...{...}]
+		}
+		backendTLSPolicy: {
+			enabled:     *false | bool
+			annotations: *{} | timoniv1.#Annotations
+			labels:      *{} | timoniv1.#Labels
+			targetRefs:  *[] | [...{...}]
+			validation:  *{} | {...}
+		}
+		clientSettingsPolicy: {
+			enabled:     *false | bool
+			annotations: *{} | timoniv1.#Annotations
+			labels:      *{} | timoniv1.#Labels
+			targetRef:   *{} | {...}
+			body:        *{} | {...}
+		}
 	}
 
 	// External Secrets Operator integration.
@@ -414,33 +613,52 @@ import (
 	// httproute.yaml, and externalsecret.yaml)
 	// =========================================================================
 
-	_hasExternal:   database.external.host != "" || database.external.existingSecret != ""
-	_hasPostgresql: postgresql.enabled
-	_hasMysql:      mysql.enabled
+	_hasExternal:      database.external.host != "" || database.external.existingSecret != ""
+	_hasPostgresql:    postgresql.enabled
+	_hasMysql:         mysql.enabled
+	_hasCloudnativePG: cloudnativePG.enabled
 
 	// Auto-mode ambiguity check: at most one database backend may be configured.
 	if database.mode == "auto" {
-		_validateNoAmbiguousDb: true & !(_hasExternal && _hasPostgresql) & !(_hasExternal && _hasMysql) & !(_hasPostgresql && _hasMysql)
+		_validateNoAmbiguousDb: true & !(_hasExternal && _hasPostgresql) & !(_hasExternal && _hasMysql) & !(_hasExternal && _hasCloudnativePG) & !(_hasPostgresql && _hasMysql) & !(_hasPostgresql && _hasCloudnativePG) & !(_hasMysql && _hasCloudnativePG)
 	}
 	if database.mode == "sqlite" {
-		_validateSqliteExclusive: true & !_hasExternal & !_hasPostgresql & !_hasMysql
+		_validateSqliteExclusive: true & !_hasExternal & !_hasPostgresql & !_hasMysql & !_hasCloudnativePG
 	}
 	if database.mode == "external" {
 		_validateExternalRequired:  true & _hasExternal
-		_validateExternalExclusive: true & !_hasPostgresql & !_hasMysql
+		_validateExternalExclusive: true & !_hasPostgresql & !_hasMysql & !_hasCloudnativePG
 	}
 	if database.mode == "postgresql" {
 		_validatePostgresqlRequired:  true & _hasPostgresql
-		_validatePostgresqlExclusive: true & !_hasExternal & !_hasMysql
+		_validatePostgresqlExclusive: true & !_hasExternal & !_hasMysql & !_hasCloudnativePG
 	}
 	if database.mode == "mysql" {
 		_validateMysqlRequired:  true & _hasMysql
-		_validateMysqlExclusive: true & !_hasExternal & !_hasPostgresql
+		_validateMysqlExclusive: true & !_hasExternal & !_hasPostgresql & !_hasCloudnativePG
+	}
+	if database.mode == "cloudnativepg" {
+		_validateCnpgRequired:  true & _hasCloudnativePG
+		_validateCnpgExclusive: true & !_hasExternal & !_hasPostgresql & !_hasMysql
 	}
 
-	// Gateway HTTPRoute validation.
+	// Gateway API validations.
 	if gateway.enabled {
 		_validateGatewayParentRefs: true & (len(gateway.parentRefs) > 0)
+	}
+	if gateway.tcpRoute.enabled {
+		_validateTcpRouteParentRefs: true & (len(gateway.tcpRoute.parentRefs) > 0)
+	}
+	if gateway.backendTLSPolicy.enabled {
+		_validateBackendTlsValidation: true & (len(gateway.backendTLSPolicy.validation) > 0)
+	}
+	if gateway.clientSettingsPolicy.enabled {
+		_validateClientSettingsBody: true & (len(gateway.clientSettingsPolicy.body) > 0)
+	}
+
+	// GPG Secret validation.
+	if gitea.gpg.enabled && !gitea.gpg.existingSecret.enabled {
+		_validateGpgPrivateKey: true & (gitea.gpg.privateKey != "")
 	}
 
 	// ExternalSecrets drift guard and required fields validation.
@@ -503,6 +721,50 @@ import (
 			...
 		}
 		...
+	}
+
+	// #GiteaLdap defines an LDAP authentication source (mirrors helm-gitea gitea.ldap).
+	#GiteaLdap: {
+		name!:                  string & !=""
+		existingSecret:         *"" | string
+		securityProtocol:       *"ldaps" | "unencrypted" | "starttls"
+		host!:                  string & !=""
+		port:                   *636 | int & >0 & <=65535
+		userSearchBase!:        string & !=""
+		userFilter!:            string & !=""
+		adminFilter?:           string
+		emailAttribute!:        string & !=""
+		bindDn:                 *"" | string
+		bindPassword:           *"" | string
+		usernameAttribute?:     string
+		publicSSHKeyAttribute?: string
+		notActive:              *false | bool
+		skipTlsVerify:          *false | bool
+		allowDeactivateAll:     *false | bool
+		synchronizeUsers:       *false | bool
+		attributesInBind:       *false | bool
+	}
+
+	// #GiteaOauth defines an OAuth2/OIDC authentication source (mirrors helm-gitea gitea.oauth).
+	#GiteaOauth: {
+		name!:             string & !=""
+		provider!:         string & !=""
+		key?:              string
+		secret?:           string
+		existingSecret:    *"" | string
+		autoDiscoverUrl?:  string
+		useCustomUrls?:    bool
+		customAuthUrl?:    string
+		customTokenUrl?:   string
+		customProfileUrl?: string
+		customEmailUrl?:   string
+		iconUrl?:          string
+		scopes?:           string
+		groupClaimName?:   string
+		adminGroup?:       string
+		restrictedGroup?:  string
+		groupTeamMap?:     string
+		skipLocalTwoFa?:   bool
 	}
 
 	// =========================================================================
@@ -572,7 +834,7 @@ import (
 		}
 	}
 
-	// Effective database mode: external | postgresql | mysql | sqlite
+	// Effective database mode: external | cloudnativepg | postgresql | mysql | sqlite
 	#databaseMode: string
 	if database.mode != "auto" {
 		#databaseMode: database.mode
@@ -581,13 +843,16 @@ import (
 		if _hasExternal {
 			#databaseMode: "external"
 		}
-		if !_hasExternal && _hasPostgresql {
+		if !_hasExternal && _hasCloudnativePG {
+			#databaseMode: "cloudnativepg"
+		}
+		if !_hasExternal && !_hasCloudnativePG && _hasPostgresql {
 			#databaseMode: "postgresql"
 		}
-		if !_hasExternal && !_hasPostgresql && _hasMysql {
+		if !_hasExternal && !_hasCloudnativePG && !_hasPostgresql && _hasMysql {
 			#databaseMode: "mysql"
 		}
-		if !_hasExternal && !_hasPostgresql && !_hasMysql {
+		if !_hasExternal && !_hasCloudnativePG && !_hasPostgresql && !_hasMysql {
 			#databaseMode: "sqlite"
 		}
 	}
@@ -597,7 +862,7 @@ import (
 	if #databaseMode == "external" {
 		#databaseVendor: database.external.vendor
 	}
-	if #databaseMode == "postgresql" {
+	if #databaseMode == "postgresql" || #databaseMode == "cloudnativepg" {
 		#databaseVendor: "postgres"
 	}
 	if #databaseMode == "mysql" {
@@ -614,6 +879,9 @@ import (
 	#databaseHost: string
 	if #databaseMode == "external" {
 		#databaseHost: database.external.host
+	}
+	if #databaseMode == "cloudnativepg" {
+		#databaseHost: "\(#fullname)-cloudnativepg-rw.\(metadata.namespace).svc.\(clusterDomain)"
 	}
 	if #databaseMode == "postgresql" {
 		#databaseHost: "\(metadata.name)-postgresql"
@@ -640,7 +908,7 @@ import (
 			}
 		}
 	}
-	if #databaseMode == "postgresql" {
+	if #databaseMode == "postgresql" || #databaseMode == "cloudnativepg" {
 		#databasePort: "5432"
 	}
 	if #databaseMode == "mysql" {
@@ -664,6 +932,9 @@ import (
 	if #databaseMode == "external" {
 		#databaseName: database.external.name
 	}
+	if #databaseMode == "cloudnativepg" {
+		#databaseName: cloudnativePG.credentials.database
+	}
 	if #databaseMode == "postgresql" {
 		#databaseName: postgresql.auth.database
 	}
@@ -678,6 +949,9 @@ import (
 	#databaseUsername: string
 	if #databaseMode == "external" {
 		#databaseUsername: database.external.username
+	}
+	if #databaseMode == "cloudnativepg" {
+		#databaseUsername: cloudnativePG.credentials.username
 	}
 	if #databaseMode == "postgresql" {
 		#databaseUsername: postgresql.auth.username
@@ -694,6 +968,9 @@ import (
 	if #databaseMode == "external" {
 		#databasePasswordValue: database.external.password
 	}
+	if #databaseMode == "cloudnativepg" {
+		#databasePasswordValue: cloudnativePG.credentials.new.password
+	}
 	if #databaseMode == "postgresql" {
 		#databasePasswordValue: postgresql.auth.password
 	}
@@ -704,12 +981,24 @@ import (
 		#databasePasswordValue: ""
 	}
 
+	// CloudNativePG credentials Secret name
+	#cloudnativePGSecretName: string
+	if cloudnativePG.credentials.existingSecret.enabled && cloudnativePG.credentials.existingSecret.secretName != "" {
+		#cloudnativePGSecretName: cloudnativePG.credentials.existingSecret.secretName
+	}
+	if !(cloudnativePG.credentials.existingSecret.enabled && cloudnativePG.credentials.existingSecret.secretName != "") {
+		#cloudnativePGSecretName: "\(#fullname)-cloudnativepg"
+	}
+
 	// Database secret name and key
 	#databaseSecretName: string
 	if #databaseMode == "external" && database.external.existingSecret != "" {
 		#databaseSecretName: database.external.existingSecret
 	}
-	if !(#databaseMode == "external" && database.external.existingSecret != "") {
+	if #databaseMode == "cloudnativepg" {
+		#databaseSecretName: #cloudnativePGSecretName
+	}
+	if #databaseMode != "cloudnativepg" && !(#databaseMode == "external" && database.external.existingSecret != "") {
 		#databaseSecretName: "\(#fullname)-database"
 	}
 
@@ -717,8 +1006,37 @@ import (
 	if #databaseMode == "external" && database.external.existingSecret != "" {
 		#databaseSecretKey: database.external.existingSecretPasswordKey
 	}
-	if !(#databaseMode == "external" && database.external.existingSecret != "") {
+	if #databaseMode == "cloudnativepg" {
+		if cloudnativePG.credentials.existingSecret.enabled {
+			#databaseSecretKey: cloudnativePG.credentials.existingSecret.passwordKey
+		}
+		if !cloudnativePG.credentials.existingSecret.enabled {
+			#databaseSecretKey: "password"
+		}
+	}
+	if #databaseMode != "cloudnativepg" && !(#databaseMode == "external" && database.external.existingSecret != "") {
 		#databaseSecretKey: "database-password"
+	}
+
+	// Valkey connection string (mirrors helm-gitea valkey.dns)
+	#valkeyConnStr: string
+	if valkey.enabled && valkey.auth.enabled {
+		#valkeyConnStr: "redis://:\(valkey.auth.aclUsers.default.password)@\(metadata.name)-valkey.\(metadata.namespace).svc.\(clusterDomain):\(valkey.service.port)/0?pool_size=100&idle_timeout=180s&"
+	}
+	if valkey.enabled && !valkey.auth.enabled {
+		#valkeyConnStr: "redis://\(metadata.name)-valkey.\(metadata.namespace).svc.\(clusterDomain):\(valkey.service.port)/0?pool_size=100&idle_timeout=180s&"
+	}
+	if !valkey.enabled {
+		#valkeyConnStr: ""
+	}
+
+	// GPG Secret name
+	#gpgSecretName: string
+	if gitea.gpg.existingSecret.enabled && gitea.gpg.existingSecret.secretName != "" {
+		#gpgSecretName: gitea.gpg.existingSecret.secretName
+	}
+	if !(gitea.gpg.existingSecret.enabled && gitea.gpg.existingSecret.secretName != "") {
+		#gpgSecretName: "\(#fullname)-gpg"
 	}
 
 	// Admin secret name
@@ -816,12 +1134,24 @@ import (
 			backupSa: #BackupServiceAccount & {#config: config}
 		}
 
-		if config.#databaseMode != "sqlite" && !(config.#databaseMode == "external" && config.database.external.existingSecret != "") {
+		if config.#databaseMode != "sqlite" && config.#databaseMode != "cloudnativepg" && !(config.#databaseMode == "external" && config.database.external.existingSecret != "") {
 			databaseSecret: #DatabaseSecret & {#config: config}
 		}
 
 		if config.admin.username != "" && config.admin.existingSecret == "" {
 			adminSecret: #AdminSecret & {#config: config}
+		}
+
+		if config.gitea.gpg.enabled && !config.gitea.gpg.existingSecret.enabled {
+			gpgSecret: #GpgSecret & {#config: config}
+		}
+
+		if len(config.gitea.ldap) > 0 || len(config.gitea.oauth) > 0 {
+			initSecret: #InitSecret & {#config: config}
+		}
+
+		if config.gitea.metrics.enabled && config.gitea.metrics.serviceMonitor.enabled && config.gitea.metrics.token != "" {
+			metricsSecret: #MetricsSecret & {#config: config}
 		}
 
 		if config.backup.enabled && config.backup.s3.existingSecret == "" {
@@ -844,8 +1174,28 @@ import (
 
 		deploy: #Deployment & {#config: config}
 
+		if config.podDisruptionBudget.enabled {
+			pdb: #PodDisruptionBudget & {#config: config}
+		}
+
+		if config.gitea.metrics.enabled && config.gitea.metrics.serviceMonitor.enabled {
+			serviceMonitor: #ServiceMonitor & {#config: config}
+		}
+
 		if config.gateway.enabled {
 			httpRoute: #HTTPRoute & {#config: config}
+		}
+
+		if config.gateway.tcpRoute.enabled {
+			tcpRoute: #TCPRoute & {#config: config}
+		}
+
+		if config.gateway.backendTLSPolicy.enabled {
+			backendTLSPolicy: #BackendTLSPolicy & {#config: config}
+		}
+
+		if config.gateway.clientSettingsPolicy.enabled {
+			clientSettingsPolicy: #ClientSettingsPolicy & {#config: config}
 		}
 
 		if config.externalSecrets.enabled {
@@ -855,6 +1205,22 @@ import (
 		if config.backup.enabled {
 			backupCm:      #BackupConfigMap & {#config: config}
 			backupCronJob: #BackupCronJob & {#config: config}
+		}
+
+		if config.cloudnativePG.enabled {
+			if !config.cloudnativePG.credentials.existingSecret.enabled {
+				cnpgSecret: #CloudNativePGSecret & {#config: config}
+			}
+			cnpgCluster: #CloudNativePGCluster & {#config: config}
+		}
+
+		if config.valkey.enabled {
+			if config.valkey.auth.enabled {
+				valkeyAuthSecret: #ValkeyAuthSecret & {#config: config}
+			}
+			valkeyHeadlessSvc: #ValkeyHeadlessService & {#config: config}
+			valkeySvc:         #ValkeyService & {#config: config}
+			valkeySts:         #ValkeyStatefulSet & {#config: config}
 		}
 
 		if config.mysql.enabled {

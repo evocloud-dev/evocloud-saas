@@ -48,6 +48,9 @@ values: {
 	// -- Additional annotations for the Gitea pod
 	podAnnotations: {}
 
+	// -- Cluster DNS domain
+	clusterDomain: "cluster.local"
+
 	gitea: {
 		// -- Application display name
 		appName: "Gitea: Git with a cup of tea"
@@ -79,6 +82,63 @@ values: {
 		//   - name: GITEA__mailer__ENABLED
 		//     value: "true"
 		extraEnv: []
+
+		// -- List of envFrom sources (ConfigMaps or Secrets) for the gitea container
+		envFrom: []
+
+		// -- Arbitrary app.ini section/key overrides mapped to GITEA__<section>__<key>
+		// Example:
+		//   security: { PASSWORD_COMPLEXITY: "spec" }
+		config: {}
+
+		// -- Prometheus metrics and ServiceMonitor
+		metrics: {
+			enabled: false
+			token:   ""
+			serviceMonitor: {
+				enabled:          false
+				additionalLabels: {}
+				interval:         ""
+				relabelings:      []
+				scheme:           ""
+				scrapeTimeout:    ""
+				tlsConfig:        {}
+			}
+		}
+
+		// -- GPG commit signing key Secret
+		gpg: {
+			enabled: false
+			existingSecret: {
+				enabled:       false
+				secretName:    ""
+				gpgHomeKey:    "gpgHome"
+				privateKeyKey: "privateKey"
+			}
+			gpgHome:    "/var/lib/gitea/git/.gnupg"
+			privateKey: ""
+		}
+
+		// -- LDAP / Active Directory authentication sources
+		// ldap: [{
+		// 	name:             "LDAP 1"
+		// 	existingSecret:   "gitea-ldap-secret"
+		// 	securityProtocol: "ldaps"
+		// 	host:             "ldap.example.com"
+		// 	port:             636
+		// 	userSearchBase:   "ou=users,dc=example,dc=com"
+		// 	userFilter:       "(&(objectClass=inetOrgPerson)(uid=%s))"
+		// 	emailAttribute:   "mail"
+		// }]
+
+		// -- OAuth2 / OIDC authentication sources
+		// Either specify inline `key` and `secret` or refer to them via `existingSecret`
+		// oauth: [{
+		// 	name:            "OAuth 1"
+		// 	provider:        "openidConnect"
+		// 	existingSecret:  "gitea-oauth-secret"
+		// 	autoDiscoverUrl: "https://auth.example.com/.well-known/openid-configuration"
+		// }]
 	}
 
 	// =========================================================================
@@ -147,7 +207,7 @@ values: {
 			tag:        "18.7-trixie"
 			pullPolicy: "IfNotPresent"
 		}
-		enabled: true
+		enabled: false
 		// -- PostgreSQL architecture (standalone or replication)
 		architecture: "standalone"
 		auth: {
@@ -559,7 +619,7 @@ values: {
 	}
 
 	// =========================================================================
-	// Scheduling
+	// Scheduling & Deployment Tuning
 	// =========================================================================
 
 	// -- Node selector for pod scheduling
@@ -570,6 +630,158 @@ values: {
 
 	// -- Affinity rules for pod scheduling
 	affinity: {}
+
+	// -- Priority class name for the Gitea pod
+	priorityClassName: ""
+
+	// -- Alternate scheduler name
+	schedulerName: ""
+
+	// -- Topology spread constraints for the Gitea pod
+	topologySpreadConstraints: []
+
+	// -- Host aliases added to the pod /etc/hosts
+	hostAliases: []
+
+	// -- Pod termination grace period in seconds
+	terminationGracePeriodSeconds: 60
+
+	// -- Additional sidecar containers in the Gitea pod
+	extraContainers: []
+
+	// -- Additional volumes for the Gitea pod
+	extraVolumes: []
+
+	// -- Additional volumeMounts for the Gitea container
+	extraVolumeMounts: []
+
+	// =========================================================================
+	// PodDisruptionBudget
+	// =========================================================================
+
+	podDisruptionBudget: {
+		// -- Render a policy/v1 PodDisruptionBudget for Gitea
+		enabled: true
+		// minAvailable: 1
+		// maxUnavailable: 1
+	}
+
+	// =========================================================================
+	// CloudNativePG
+	// =========================================================================
+
+	cloudnativePG: {
+		// -- Provision a CloudNativePG Cluster (requires CNPG operator installed)
+		enabled:     true
+		annotations: {}
+		labels:      {}
+		image: {
+			registry:   "ghcr.io"
+			repository: "cloudnative-pg/postgresql"
+			tag:        "18.0"
+		}
+		instances: 3
+		credentials: {
+			database: "gitea"
+			username: "gitea"
+			existingSecret: {
+				enabled:     false
+				secretName:  ""
+				passwordKey: "password"
+			}
+			new: {
+				annotations: {}
+				labels:      {}
+				password:    "gitea"
+			}
+		}
+		postgresql: {
+			parameters: {}
+		}
+		storage: {
+			size:         "10Gi"
+			storageClass: ""
+		}
+		walStorage: {
+			enabled:      false
+			size:         "2Gi"
+			storageClass: ""
+		}
+		priorityClassName: ""
+		monitoring: {
+			enablePodMonitor: false
+		}
+		topologySpreadConstraints: []
+	}
+
+	// =========================================================================
+	// Valkey (cache / session / queue)
+	// =========================================================================
+
+	valkey: {
+		// -- Enable Valkey standalone or replicated cache/session/queue backend
+		enabled: true
+		image: {
+			registry:   "docker.io"
+			repository: "valkey/valkey"
+			tag:        "9.2"
+			pullPolicy: "IfNotPresent"
+		}
+		auth: {
+			enabled: true
+			aclUsers: default: {
+				permissions: "~* &* +@all"
+				password:    "changeme"
+			}
+		}
+		service: {
+			port: 6379
+		}
+		dataStorage: {
+			enabled:       false
+			className:     ""
+			requestedSize: "8Gi"
+		}
+		replica: {
+			enabled:  false
+			replicas: 3
+		}
+		podSecurityContext: {
+			fsGroup:             999
+			fsGroupChangePolicy: "OnRootMismatch"
+			seccompProfile: {
+				type: "RuntimeDefault"
+			}
+		}
+		securityContext: {
+			allowPrivilegeEscalation: false
+			capabilities: {
+				drop: ["ALL"]
+			}
+			readOnlyRootFilesystem: false
+			runAsGroup:             999
+			runAsNonRoot:           true
+			runAsUser:              999
+		}
+		resources: {
+			requests: {
+				cpu:    "100m"
+				memory: "128Mi"
+			}
+			limits: {
+				cpu:    "500m"
+				memory: "512Mi"
+			}
+		}
+		metrics: {
+			enabled: false
+			exporter: image: {
+				registry:   "ghcr.io"
+				repository: "oliver006/redis_exporter"
+				tag:        "v1.67.0"
+			}
+		}
+	}
 
 	// =========================================================================
 	// Extra Manifests
@@ -594,8 +806,9 @@ values: {
 
 	gateway: {
 		// -- Enable Gateway API HTTPRoute for Gitea HTTP (requires Gateway API CRDs)
-		enabled: false
+		enabled:     false
 		annotations: {}
+		tls:         false
 		parentRefs: [{
 			name:      "shared-gtw"
 			namespace: "evocloud-ns"
@@ -611,6 +824,34 @@ values: {
 				}
 			}]
 		}]
+		// -- Render a TCPRoute for SSH traffic
+		tcpRoute: {
+			enabled:     false
+			annotations: {}
+			labels:      {}
+			// parentRefs: [{
+			// 	name:        "shared-gtw"
+			// 	namespace:   "evocloud-ns"
+			// 	sectionName: "ssh"
+			// }]
+			// rules: []
+		}
+		// -- Render a BackendTLSPolicy for encrypted backend traffic
+		backendTLSPolicy: {
+			enabled:     false
+			annotations: {}
+			labels:      {}
+			// targetRefs: []
+			validation: {}
+		}
+		// -- Render an NGINX Gateway Fabric ClientSettingsPolicy
+		clientSettingsPolicy: {
+			enabled:     false
+			annotations: {}
+			labels:      {}
+			targetRef:   {}
+			body:        {}
+		}
 	}
 
 	// =========================================================================

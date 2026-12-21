@@ -33,4 +33,15 @@ values: {
 		tag:        *"26.10.0" | string
 		pullPolicy: *"IfNotPresent" | "Always" | "Never"
 	}
+	valkey: image: {
+		registry:   *"docker.io" | string
+		repository: *"valkey/valkey" | string
+		tag:        *"8.1-alpine" | string
+		pullPolicy: *"IfNotPresent" | "Always" | "Never"
+	}
+	cloudnativePG: image: {
+		registry:   *"ghcr.io" | string
+		repository: *"cloudnative-pg/postgresql" | string
+		tag:        *"18.0" | string
+	}
 }
