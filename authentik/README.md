@@ -4,21 +4,21 @@
 [authentik](https://goauthentik.io/) is an open-source Identity Provider (IdP) focused on flexibility and versatility. It supports OAuth2/OIDC, SAML, LDAP, RADIUS, SCIM, and forward-auth Proxy providers, with customizable authentication flows, blueprints, and managed outposts.
 
 ## Application Information
-- **Version:** `2026.11.0`
+- **Version:** `2026.11.1`
 - **Upstream Project:** [https://github.com/goauthentik/authentik](https://github.com/goauthentik/authentik)
-- **Container Base:** [ghcr.io/goauthentik/server](https://github.com/goauthentik/authentik/pkgs/container/server) (`ghcr.io/goauthentik/server:2026.11.0`)
+- **Container Base:** [ghcr.io/goauthentik/server](https://github.com/goauthentik/authentik/pkgs/container/server) (`ghcr.io/goauthentik/server:2026.11.1`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
 ## Components
-- **Authentik Server (`<name>-server`):** Deployment running `ghcr.io/goauthentik/server:2026.11.0` with `args: ["server"]`. Serves the web UI, admin interface, SSO endpoints, and API on HTTP (`9000`), HTTPS (`9443`), and Prometheus metrics (`9300`).
-- **Authentik Worker (`<name>-worker`):** Deployment running `ghcr.io/goauthentik/server:2026.11.0` with `args: ["worker"]`. Executes background tasks, blueprint reconciliation, and outpost management, with `ak healthcheck` probes and optional ConfigMap/Secret blueprint mounts.
+- **Authentik Server (`<name>-server`):** Deployment running `ghcr.io/goauthentik/server:2026.11.1` with `args: ["server"]`. Serves the web UI, admin interface, SSO endpoints, and API on HTTP (`9000`), HTTPS (`9443`), and Prometheus metrics (`9300`).
+- **Authentik Worker (`<name>-worker`):** Deployment running `ghcr.io/goauthentik/server:2026.11.1` with `args: ["worker"]`. Executes background tasks, blueprint reconciliation, and outpost management, with `ak healthcheck` probes and optional ConfigMap/Secret blueprint mounts.
 - **Configuration Secret (`<name>`):** Opaque Kubernetes Secret containing `AUTHENTIK_*` environment variables (and optional GeoIP credentials), or an existing Secret referenced via `authentik.existingSecret.secretName`.
 - **Server Service (`<name>-server`):** Exposes HTTP (`80` -> `9000`) and HTTPS (`443` -> `9443`) ports, supporting `ClusterIP`, `NodePort`, and `LoadBalancer`.
 - **Gateway API (`<name>-server` / `<name>-server-<route>`):** Optional Gateway API `HTTPRoute` resources (`gateway.networking.k8s.io/v1`) under `server.route.*`, including optional HTTP-to-HTTPS redirect routes.
 - **ServiceAccount & RBAC (`authentik`):** Dedicated ServiceAccount, namespaced `Role` & `RoleBinding`, optional `ClusterRole` & `ClusterRoleBinding`, and optional `kubernetes.io/service-account-token` Secret.
 - **Autoscaling & Availability:** Optional `HorizontalPodAutoscaler` (`autoscaling/v2`) and `PodDisruptionBudget` (`policy/v1`) for both server and worker.
 - **Observability:** Optional metrics Services (`<name>-server-metrics`, `<name>-worker-metrics`), Prometheus Operator `ServiceMonitor` resources, and `PrometheusRule` with recording rules and alerts.
-- **GeoIP Sidecar (`geoip`):** Optional `ghcr.io/maxmind/geoipupdate:v7.1.1` sidecar on server and worker pods sharing an `emptyDir` `/geoip` volume.
+- **GeoIP Sidecar (`geoip`):** Optional `ghcr.io/maxmind/geoipupdate:v8.0.0` sidecar on server and worker pods sharing an `emptyDir` `/geoip` volume.
 - **PostgreSQL (`<name>-postgresql`):** Optional embedded PostgreSQL StatefulSet stack (`postgresql.enabled: true`) mirroring the chart's PostgreSQL subchart: `StatefulSet` (`docker.io/library/postgres:17.11-trixie`), `Service`, headless `Service` (`-hl`), `ConfigMap` (`-configuration` & `-extended-configuration`), `Secret`, `ServiceAccount`, `PodDisruptionBudget`, and `NetworkPolicy`.
 
 ## Prerequisites
@@ -95,7 +95,7 @@ timoni -n default delete authentik
 | `global.additionalLabels` | `map` | `{}` | Common labels applied to all resources |
 | `global.revisionHistoryLimit` | `int` | `3` | Number of old ReplicaSets to retain |
 | `global.image.repository` | `string` | `"ghcr.io/goauthentik/server"` | Container image repository for server and worker |
-| `global.image.tag` | `string` | `"2026.11.0"` | Container image tag |
+| `global.image.tag` | `string` | `"2026.11.1"` | Container image tag |
 | `global.image.digest` | `string` | `""` | Optional immutable image digest |
 | `global.image.pullPolicy` | `string` | `"IfNotPresent"` | Kubernetes image pull policy |
 | `global.imagePullSecrets` | `list` | `[]` | Registry credentials for private registries |
@@ -205,6 +205,12 @@ values: {
 - [Official authentik Documentation](https://docs.goauthentik.io/)
 - [Official authentik Helm Chart](https://github.com/goauthentik/helm)
 - [Timoni Documentation](https://timoni.sh)
+
+## Changelog
+
+### 0.1.1 - 2026-12-28
+- **Changed:** Upgraded MaxMind GeoIP sidecar image from `v7.1.1` to `v8.0.0` (`ghcr.io/maxmind/geoipupdate:v8.0.0`).
+- **Changed:** Synced `images.cue` and README references with Authentik server `2026.11.1`.
 
 ## Kubesec Scan Scores
 
