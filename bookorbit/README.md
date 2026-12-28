@@ -7,16 +7,16 @@
 > On first boot, BookOrbit requires `SETUP_BOOTSTRAP_TOKEN` (sent via the `x-setup-token` header on `/api/v1/auth/setup`) to create the initial administrator account. Replace all default placeholder secrets before exposing BookOrbit outside a private test cluster.
 
 ## Application Information
-- **Module Version:** 0.1.0
+- **Module Version:** 0.1.1
 - **Upstream Project:** [https://github.com/bookorbit/bookorbit](https://github.com/bookorbit/bookorbit)
-- **Container Base:** [ghcr.io/bookorbit/bookorbit](https://github.com/bookorbit/bookorbit/pkgs/container/bookorbit) (`ghcr.io/bookorbit/bookorbit:latest`), [docker.io/pgvector/pgvector](https://hub.docker.com/r/pgvector/pgvector) (`pgvector/pgvector:pg18-trixie`), [ghcr.io/remsky/kokoro-fastapi-cpu](https://github.com/remsky/Kokoro-FastAPI) (`ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0`), and [ghcr.io/bookorbit/bookorbit-read-aloud-worker](https://github.com/bookorbit/bookorbit) (`ghcr.io/bookorbit/bookorbit-read-aloud-worker:latest`)
+- **Container Base:** [ghcr.io/bookorbit/bookorbit](https://github.com/bookorbit/bookorbit/pkgs/container/bookorbit) (`ghcr.io/bookorbit/bookorbit:3.14.0`), [docker.io/pgvector/pgvector](https://hub.docker.com/r/pgvector/pgvector) (`pgvector/pgvector:pg18-trixie`), [ghcr.io/remsky/kokoro-fastapi-cpu](https://github.com/remsky/Kokoro-FastAPI) (`ghcr.io/remsky/kokoro-fastapi-cpu:v0.11.0`), and [ghcr.io/bookorbit/bookorbit-read-aloud-worker](https://github.com/bookorbit/bookorbit) (`ghcr.io/bookorbit/bookorbit-read-aloud-worker:3.14.0`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
 ## Components
-- **BookOrbit App (`appDep`, `appSvc`, `appPDB`):** Core NestJS API and Vue 3 SPA running `ghcr.io/bookorbit/bookorbit:latest` on port `3000`, with a `wait-for-postgres` init container, `/api/v1/health` probes, read-only root filesystem, `fsGroupChangePolicy: OnRootMismatch`, and optional `PodDisruptionBudget`.
+- **BookOrbit App (`appDep`, `appSvc`, `appPDB`):** Core NestJS API and Vue 3 SPA running `ghcr.io/bookorbit/bookorbit:3.14.0` on port `3000`, with a `wait-for-postgres` init container, `/api/v1/health` probes, read-only root filesystem, `fsGroupChangePolicy: OnRootMismatch`, and optional `PodDisruptionBudget`.
 - **PostgreSQL (`pgSts`, `pgSvc`, `pgHls`, `pgSec`):** Dedicated standalone PostgreSQL 18 StatefulSet with `pgvector` (`pgvector/pgvector:pg18-trixie`), `volumeClaimTemplates` (`10Gi`), ClusterIP and headless services on port `5432`, `pg_isready` probes, and dedicated auth secret. Can be replaced with an external database via `database.mode: "external"`.
-- **Kokoro TTS (`kokDep`, `kokSvc`):** Optional CPU text-to-speech FastAPI microservice (`ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0`) on port `8880`, reachable in-cluster at `http://<instance>-kokoro.<namespace>.svc.cluster.local:8880/v1`, with `/v1/audio/voices` probes.
-- **Read-Aloud Worker (`raDep`, `raSvc`):** Optional STAlign read-aloud generation worker (`ghcr.io/bookorbit/bookorbit-read-aloud-worker:latest`) on port `8787`, with a `wait-for-app` init container, read-only `/books` mount, shared `/data/read-aloud` subPath mount, and bearer-token health probes.
+- **Kokoro TTS (`kokDep`, `kokSvc`):** Optional CPU text-to-speech FastAPI microservice (`ghcr.io/remsky/kokoro-fastapi-cpu:v0.11.0`) on port `8880`, reachable in-cluster at `http://<instance>-kokoro.<namespace>.svc.cluster.local:8880/v1`, with `/v1/audio/voices` probes.
+- **Read-Aloud Worker (`raDep`, `raSvc`):** Optional STAlign read-aloud generation worker (`ghcr.io/bookorbit/bookorbit-read-aloud-worker:3.14.0`) on port `8787`, with a `wait-for-app` init container, read-only `/books` mount, shared `/data/read-aloud` subPath mount, and bearer-token health probes.
 - **Application Config & Secrets (`appCM`, `secret`, `extSecret`):** Manages non-secret environment variables (`<name>-app-config`) and sensitive credentials (`<name>-app-secrets`), or delegates credential syncing to External Secrets Operator via `ExternalSecret`.
 - **Persistent Storage (`booksPvc`, `dataPvc`):** PersistentVolumeClaims for the library root (`/books`, default `50Gi`) and app-managed data (`/data`, default `10Gi`, covers, book-bucket, and read-aloud jobs), with support for `existingClaim`.
 - **Gateway API (`appRoute`):** Optional Gateway API `HTTPRoute` (`gateway.networking.k8s.io/v1`) routing traffic to `<name>-app` on port `3000`.
@@ -92,7 +92,7 @@ timoni -n default delete bookorbit
 | `app.enabled` | bool | `true` | Deploy BookOrbit application Deployment and Service |
 | `app.replicaCount` | int | `1` | Number of BookOrbit app replicas (keep `1` unless `/data` PVC is `ReadWriteMany`) |
 | `app.image.repository` | string | `"ghcr.io/bookorbit/bookorbit"` | BookOrbit app container image repository |
-| `app.image.tag` | string | `"latest"` | BookOrbit app container image tag |
+| `app.image.tag` | string | `"3.14.0"` | BookOrbit app container image tag |
 | `app.image.pullPolicy` | string | `"IfNotPresent"` | Kubernetes image pull policy |
 | `app.service.type` | string | `"ClusterIP"` | Kubernetes Service type for BookOrbit app |
 | `app.service.port` | int | `3000` | Cluster-facing Service port |
@@ -132,7 +132,7 @@ timoni -n default delete bookorbit
 | `kokoro.enabled` | bool | `true` | Deploy Kokoro TTS microservice (`tts` compose profile) |
 | `kokoro.replicaCount` | int | `1` | Number of Kokoro replicas |
 | `kokoro.image.repository` | string | `"ghcr.io/remsky/kokoro-fastapi-cpu"` | Kokoro container image repository |
-| `kokoro.image.tag` | string | `"v0.10.0"` | Kokoro container image tag |
+| `kokoro.image.tag` | string | `"v0.11.0"` | Kokoro container image tag |
 | `kokoro.service.type` | string | `"ClusterIP"` | Kubernetes Service type for Kokoro |
 | `kokoro.service.port` | int | `8880` | Kokoro Service port |
 | `kokoro.resources` | map | `500m/1Gi` req, `2000m/4Gi` lim | CPU/memory requests and limits for Kokoro |
@@ -140,7 +140,7 @@ timoni -n default delete bookorbit
 | `readAloudWorker.enabled` | bool | `true` | Deploy Read-Aloud worker (`read-aloud` compose profile) |
 | `readAloudWorker.replicaCount` | int | `1` | Number of Read-Aloud worker replicas |
 | `readAloudWorker.image.repository` | string | `"ghcr.io/bookorbit/bookorbit-read-aloud-worker"` | Read-Aloud worker image repository |
-| `readAloudWorker.image.tag` | string | `"latest"` | Read-Aloud worker image tag |
+| `readAloudWorker.image.tag` | string | `"3.14.0"` | Read-Aloud worker image tag |
 | `readAloudWorker.service.port` | int | `8787` | Read-Aloud worker Service port |
 | `readAloudWorker.config.libraryRoots` | string | `"/books"` | Comma-separated folders the worker can read books from |
 | `readAloudWorker.config.ctcDevice` | string | `"auto"` | CTC alignment device (`auto`, `cpu`, `cuda`, `webgpu`) |
@@ -252,6 +252,12 @@ values: {
 - [Official BookOrbit Repository](https://github.com/bookorbit/bookorbit)
 - [BookOrbit Environment Reference](https://github.com/bookorbit/bookorbit/blob/main/.env.example)
 - [Timoni Documentation](https://timoni.sh)
+
+## Changelog
+
+### 0.1.1 - 2026-12-28
+- **Changed:** Pinned BookOrbit app and Read-Aloud worker container images from `latest` to `3.14.0` (`ghcr.io/bookorbit/bookorbit:3.14.0`, `ghcr.io/bookorbit/bookorbit-read-aloud-worker:3.14.0`).
+- **Changed:** Upgraded Kokoro TTS sidecar image from `v0.10.0` to `v0.11.0` (`ghcr.io/remsky/kokoro-fastapi-cpu:v0.11.0`).
 
 ## Kubesec Scan Scores
 

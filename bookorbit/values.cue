@@ -22,7 +22,7 @@ values: {
 			// BookOrbit app image repository
 			repository: "ghcr.io/bookorbit/bookorbit"
 			// BookOrbit app image tag
-			tag: "latest"
+			tag: "3.14.0"
 			// Image pull policy
 			pullPolicy: "IfNotPresent"
 		}
@@ -162,7 +162,7 @@ values: {
 			// Kokoro image repository
 			repository: "ghcr.io/remsky/kokoro-fastapi-cpu"
 			// Kokoro image tag
-			tag: "v0.10.0"
+			tag: "v0.11.0"
 			// Kokoro image pull policy
 			pullPolicy: "IfNotPresent"
 		}
@@ -208,7 +208,7 @@ values: {
 			// Read-Aloud worker image repository
 			repository: "ghcr.io/bookorbit/bookorbit-read-aloud-worker"
 			// Read-Aloud worker image tag
-			tag: "latest"
+			tag: "3.14.0"
 			// Read-Aloud worker image pull policy
 			pullPolicy: "IfNotPresent"
 		}
