@@ -10,7 +10,7 @@ package main
 values: {
 	image: {
 		repository: "chatwoot/chatwoot"
-		tag:        "v4.19.1"
+		tag:        "v4.21.0"
 		pullPolicy: "IfNotPresent"
 	}
 
