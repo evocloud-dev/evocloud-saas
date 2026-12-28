@@ -23,7 +23,7 @@ import (
 
 	image: timoniv1.#Image & {
 		repository: *"docker.io/apache/answer" | string
-		tag:        *"2.0.3" | string
+		tag:        *"2.0.4" | string
 		pullPolicy: *"IfNotPresent" | string
 		digest:     *"" | string
 	}
@@ -76,7 +76,7 @@ import (
 		architecture: *"standalone" | string
 		image: timoniv1.#Image & {
 			repository: *"docker.io/library/postgres" | string
-			tag:        *"18.6-trixie" | string
+			tag:        *"18.7-trixie" | string
 			pullPolicy: *"IfNotPresent" | string
 			digest:     *"" | string
 		}
