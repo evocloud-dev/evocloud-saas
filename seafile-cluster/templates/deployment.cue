@@ -46,8 +46,17 @@ import (
 				if #config.podSecurityContext != _|_ {
 					securityContext: #config.podSecurityContext
 				}
-				if #config.#dataVolumeEnabled {
-					initContainers: [{
+				initContainers: [
+					{
+						name:  "wait-for-deps"
+						image: #config.initContainerImage
+						command: [
+							"sh",
+							"-c",
+							"until nc -z \(#config.#dbHost) \(#config.#dbPort); do echo waiting for mariadb; sleep 2; done; if [ \"\(#config.#cacheProvider)\" = \"redis\" ]; then until nc -z \(#config.#redisHost) \(#config.#redisPort); do echo waiting for redis; sleep 2; done; fi",
+						]
+					},
+					if #config.#dataVolumeEnabled {
 						name:    "set-ownership"
 						image:   #config.initContainerImage
 						command: ["sh", "-c", "chown -R root:root /shared"]
@@ -55,8 +64,8 @@ import (
 							name:      "seafile-data"
 							mountPath: "/shared"
 						}]
-					}]
-				}
+					},
+				]
 				containers: [{
 					name:  "seafile-frontend"
 					image: #config.configs.image | #config.image
@@ -79,7 +88,7 @@ import (
 						{
 							name: "SEAFILE_AI_SECRET_KEY"
 							valueFrom: secretKeyRef: {
-								name: "\(#config.metadata.name)-secret"
+								name: #config.#secretName
 								key:  "JWT_PRIVATE_KEY"
 							}
 						},
@@ -87,7 +96,7 @@ import (
 					]
 					envFrom: [
 						{configMapRef: name: "\(#config.metadata.name)-env"},
-						{secretRef: name: "\(#config.metadata.name)-secret"},
+						{secretRef: name: #config.#secretName},
 					]
 					ports: [{
 						containerPort: 80
@@ -123,8 +132,10 @@ import (
 						},
 					]
 				}
-				restartPolicy:    "Always"
-				imagePullSecrets: #config.imagePullSecrets
+				restartPolicy: "Always"
+				if len(#config.imagePullSecrets) > 0 {
+					imagePullSecrets: #config.imagePullSecrets
+				}
 				if #config.nodeSelector != _|_ {
 					nodeSelector: #config.nodeSelector
 				}
@@ -180,8 +191,17 @@ import (
 				if #config.podSecurityContext != _|_ {
 					securityContext: #config.podSecurityContext
 				}
-				if #config.#dataVolumeEnabled {
-					initContainers: [{
+				initContainers: [
+					{
+						name:  "wait-for-deps"
+						image: #config.initContainerImage
+						command: [
+							"sh",
+							"-c",
+							"until nc -z \(#config.#dbHost) \(#config.#dbPort); do echo waiting for mariadb; sleep 2; done; if [ \"\(#config.#cacheProvider)\" = \"redis\" ]; then until nc -z \(#config.#redisHost) \(#config.#redisPort); do echo waiting for redis; sleep 2; done; fi",
+						]
+					},
+					if #config.#dataVolumeEnabled {
 						name:    "set-ownership"
 						image:   #config.initContainerImage
 						command: ["sh", "-c", "chown -R root:root /shared"]
@@ -189,8 +209,8 @@ import (
 							name:      "seafile-data"
 							mountPath: "/shared"
 						}]
-					}]
-				}
+					},
+				]
 				containers: [{
 					name:  "seafile-backend"
 					image: #config.configs.image | #config.image
@@ -213,7 +233,7 @@ import (
 						{
 							name: "SEAFILE_AI_SECRET_KEY"
 							valueFrom: secretKeyRef: {
-								name: "\(#config.metadata.name)-secret"
+								name: #config.#secretName
 								key:  "JWT_PRIVATE_KEY"
 							}
 						},
@@ -221,7 +241,7 @@ import (
 					]
 					envFrom: [
 						{configMapRef: name: "\(#config.metadata.name)-env"},
-						{secretRef: name: "\(#config.metadata.name)-secret"},
+						{secretRef: name: #config.#secretName},
 					]
 					if #config.#dataVolumeEnabled {
 						volumeMounts: [
@@ -254,8 +274,10 @@ import (
 						},
 					]
 				}
-				restartPolicy:    "Always"
-				imagePullSecrets: #config.imagePullSecrets
+				restartPolicy: "Always"
+				if len(#config.imagePullSecrets) > 0 {
+					imagePullSecrets: #config.imagePullSecrets
+				}
 				if #config.nodeSelector != _|_ {
 					nodeSelector: #config.nodeSelector
 				}
