@@ -6,16 +6,16 @@
 
 ## Application Information
 
-- **Version:** 2.8.11
+- **Version:** 2.8.12
 - **Official Website:** [https://www.bentopdf.com/](https://www.bentopdf.com/)
 - **Upstream Project:** [https://github.com/alam00000/bentopdf](https://github.com/alam00000/bentopdf)
-- **Container Base:** [ghcr.io/alam00000/bentopdf](https://ghcr.io/alam00000/bentopdf) (`ghcr.io/alam00000/bentopdf:2.8.11`), [docker.io/nginx/nginx-prometheus-exporter](https://hub.docker.com/r/nginx/nginx-prometheus-exporter) (`docker.io/nginx/nginx-prometheus-exporter:1.5.3`)
+- **Container Base:** [ghcr.io/alam00000/bentopdf](https://ghcr.io/alam00000/bentopdf) (`ghcr.io/alam00000/bentopdf:2.8.12`), [docker.io/nginx/nginx-prometheus-exporter](https://hub.docker.com/r/nginx/nginx-prometheus-exporter) (`docker.io/nginx/nginx-prometheus-exporter:1.5.5`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
 ## Components
 
 - **BentoPDF Web Application (`bentopdf`):** Frontend static web server and browser-local PDF processing suite executing an unprivileged NGINX server on port `8080`.
-- **NGINX Prometheus Exporter (`nginx-exporter`):** Sidecar container (`nginx-prometheus-exporter:1.5.3`) scraping NGINX loopback statistics on port `8081` (`/stub_status`) and exposing Prometheus metrics on port `9113`.
+- **NGINX Prometheus Exporter (`nginx-exporter`):** Sidecar container (`nginx-prometheus-exporter:1.5.5`) scraping NGINX loopback statistics on port `8081` (`/stub_status`) and exposing Prometheus metrics on port `9113`.
 - **ConfigMap (`bentopdf`):** Dedicated ConfigMap containing rendered `nginx.conf` and `config.json` mounted at `/etc/nginx/nginx.conf` and `/usr/share/nginx/html/config.json`.
 - **Service (`bentopdf`):** Public Kubernetes Service exposing the BentoPDF web application on port `8080`.
 - **Metrics Service (`bentopdf-metrics`):** Dedicated private Kubernetes Service exposing Prometheus metrics on port `9113`.
@@ -88,7 +88,7 @@ timoni -n default delete bentopdf
 | `commonLabels` | `object` | `{}` | Extra resource labels; selector labels are reserved |
 | `replicaCount` | `int` | `1` | Stateless replicas; PDF processing occurs in the browser |
 | `image.repository` | `string` | `"ghcr.io/alam00000/bentopdf"` | BentoPDF container image repository |
-| `image.tag` | `string` | `"2.8.11"` | Verified stable container image tag |
+| `image.tag` | `string` | `"2.8.12"` | Verified stable container image tag |
 | `image.digest` | `string` | `""` | Container image digest |
 | `image.pullPolicy` | `string` | `"IfNotPresent"` | Kubernetes image pull policy |
 | `imagePullSecrets` | `list` | `[]` | Registry credentials for private image mirror |
@@ -134,7 +134,7 @@ timoni -n default delete bentopdf
 | `autoscaling.targetCPUUtilizationPercentage` | `int` | `70` | Target CPU utilization of bentopdf container |
 | `metrics.enabled` | `bool` | `false` | Run NGINX Prometheus exporter and expose metrics Service |
 | `metrics.image.repository` | `string` | `"docker.io/nginx/nginx-prometheus-exporter"` | Exporter container image repository |
-| `metrics.image.tag` | `string` | `"1.5.3"` | Exporter container image tag |
+| `metrics.image.tag` | `string` | `"1.5.5"` | Exporter container image tag |
 | `metrics.port` | `int` | `9113` | Metrics Service HTTP port |
 | `metrics.resources.requests.cpu` | `string` | `"10m"` | CPU request for metrics exporter container |
 | `metrics.resources.requests.memory` | `string` | `"32Mi"` | Memory request for metrics exporter container |
@@ -185,6 +185,10 @@ values: {
 ---
 
 ## Changelog
+
+### 0.1.3 - 2026-12-28
+- **Changed:** Upgraded BentoPDF container image from `2.8.11` to `2.8.12` (`ghcr.io/alam00000/bentopdf:2.8.12`).
+- **Changed:** Upgraded NGINX Prometheus Exporter sidecar image from `1.5.3` to `1.5.5` (`docker.io/nginx/nginx-prometheus-exporter:1.5.5`).
 
 ### 0.1.2 - 2026-11-10
 - **Changed:** Upgraded BentoPDF container image from `2.8.10` to `2.8.11` (`ghcr.io/alam00000/bentopdf:2.8.11`).
