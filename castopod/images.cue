@@ -4,7 +4,7 @@ package main
 values: {
 	image: {
 		repository: *"docker.io/castopod/castopod" | string
-		tag:        *"1.15.7" | string
+		tag:        *"1.15.8" | string
 		digest:     *"" | string
 	}
 	mariadb: image: {

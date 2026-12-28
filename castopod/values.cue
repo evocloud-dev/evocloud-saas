@@ -30,7 +30,7 @@ values: {
 		// Castopod container image
 		repository: "docker.io/castopod/castopod"
 		// Castopod image tag (pinned; floating tags are rejected)
-		tag: "1.15.7"
+		tag: "1.15.8"
 		// Image pull policy
 		pullPolicy: "IfNotPresent"
 	}
@@ -46,7 +46,7 @@ values: {
 		// Public base URL with scheme and no trailing slash. When empty, the module
 		// uses the first Ingress host, then the first HTTPRoute hostname, then
 		// http://localhost:8080. HTTPS redirection is disabled for http:// URLs.
-		baseURL: "podcast.example.com"
+		baseURL: "http://podcast.example.com"
 		// Base URL for media files; defaults to the base URL when empty
 		mediaBaseURL: ""
 		// FrankenPHP listener inside the container (CADDY_HTTP_PORT, 1024-65535)
