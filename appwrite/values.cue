@@ -33,7 +33,7 @@ values: {
 		// Appwrite server image repository
 		repository: "docker.io/appwrite/appwrite"
 		// Appwrite image tag. Defaults to appVersion.
-		tag: "2.7.5"
+		tag: "2.8.2"
 		// Image pull policy
 		pullPolicy: "IfNotPresent"
 	}
@@ -47,7 +47,7 @@ values: {
 			// Appwrite console image repository
 			repository: "docker.io/appwrite/new"
 			// Console image tag
-			tag: "1.2.391-self-hosted"
+			tag: "1.2.533-self-hosted"
 			// Console image pull policy
 			pullPolicy: "IfNotPresent"
 		}
@@ -213,8 +213,9 @@ values: {
 			replicaCount: 1
 			resources:    {}
 		}
+		// Removed upstream in 2.8.x (worker-executions binary no longer exists in appwrite:2.8.2).
 		executions: {
-			enabled:      true
+			enabled:      false
 			replicaCount: 1
 			resources:    {}
 		}
@@ -253,8 +254,9 @@ values: {
 			replicaCount: 1
 			resources:    {}
 		}
+		// Removed upstream in 2.8.x (worker-mails binary no longer exists in appwrite:2.8.2).
 		mails: {
-			enabled:      true
+			enabled:      false
 			replicaCount: 1
 			resources:    {}
 		}

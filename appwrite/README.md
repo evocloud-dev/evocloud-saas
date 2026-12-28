@@ -7,16 +7,16 @@
 > On first boot, Appwrite has no hardcoded admin password. With `_APP_CONSOLE_WHITELIST_ROOT=enabled`, open the Console UI and register an account — the first registered user automatically becomes the root/admin account, and public Console sign-ups are locked thereafter.
 
 ## Application Information
-- **Version:** 2.7.5
+- **Version:** 2.8.2
 - **Upstream Project:** [https://github.com/appwrite/appwrite](https://github.com/appwrite/appwrite)
-- **Container Base:** [docker.io/appwrite/appwrite](https://hub.docker.com/r/appwrite/appwrite) (`docker.io/appwrite/appwrite:2.7.5`) and [docker.io/appwrite/new](https://hub.docker.com/r/appwrite/new) (`docker.io/appwrite/new:1.2.181-self-hosted`)
+- **Container Base:** [docker.io/appwrite/appwrite](https://hub.docker.com/r/appwrite/appwrite) (`docker.io/appwrite/appwrite:2.8.2`) and [docker.io/appwrite/new](https://hub.docker.com/r/appwrite/new) (`docker.io/appwrite/new:1.2.533-self-hosted`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
 ## Components
-- **Appwrite API (`deploy-api`, `svc-api`):** Primary HTTP API server running `docker.io/appwrite/appwrite:2.7.5` (`php -e app/http.php`) on port 80, with init containers waiting for MariaDB and Redis before startup and `/v1/health/version` health probes.
-- **Appwrite Console (`deploy-console`, `svc-console`):** Web dashboard running `docker.io/appwrite/new:1.2.181-self-hosted` on container port 3000 exposed via ClusterIP service port 80.
+- **Appwrite API (`deploy-api`, `svc-api`):** Primary HTTP API server running `docker.io/appwrite/appwrite:2.8.2` (`php -e app/http.php`) on port 80, with init containers waiting for MariaDB and Redis before startup and `/v1/health/version` health probes.
+- **Appwrite Console (`deploy-console`, `svc-console`):** Web dashboard running `docker.io/appwrite/new:1.2.533-self-hosted` on container port 3000 exposed via ClusterIP service port 80.
 - **Appwrite Realtime (`deploy-realtime`, `svc-realtime`):** WebSocket server running `php -e app/realtime.php` on port 80, waiting for DB, Redis, and the Appwrite schema before starting.
-- **Appwrite Workers (`deploy-worker-*`):** 15 dedicated background queue worker Deployments (`jobs`, `screenshots`, `executions`, `notifications`, `webhooks`, `deletes`, `databases`, `builds`, `certificates`, `functions`, `mails`, `messaging`, `migrations`, `stats-resources`, `stats-usage`).
+- **Appwrite Workers (`deploy-worker-*`):** 13 active background queue worker Deployments by default (`jobs`, `screenshots`, `notifications`, `webhooks`, `deletes`, `databases`, `builds`, `certificates`, `functions`, `messaging`, `migrations`, `stats-resources`, `stats-usage`; `executions` and `mails` disabled by default as removed in Appwrite 2.8.x).
 - **Schedulers & Maintenance (`deploy-scheduler-*`, `deploy-maintenance`, `deploy-task-stats-resources`):** Scheduled task Deployments (`functions`, `messages`, optional `executions`), automated `maintenance` housekeeping, and optional `task-stats-resources` (when `appwrite.usageStats: "enabled"`).
 - **Application Secrets (`secret-appwrite`, `secret-database`, `secret-redis`, `secret-backup`, `external-secret`):** Manages `appwrite-openssl-key`, `appwrite-jwt-secret`, optional SMTP/external DB/Redis/S3 credentials, or delegates credential management to an External Secrets Operator `ExternalSecret`.
 - **Shared Storage (`pvc-uploads`, `pvc-cache`, `pvc-certificates`, `pvc-functions`, `pvc-builds`, `pvc-sites`):** PersistentVolumeClaims mounted across Appwrite workloads (or `emptyDir` when `persistence.enabled: false`).
@@ -97,12 +97,12 @@ timoni -n default delete appwrite
 | `commonLabels` | map | `{}` | Labels added to every resource created by this module |
 | `commonAnnotations` | map | `{}` | Annotations added to every module-owned resource |
 | `image.repository` | string | `"docker.io/appwrite/appwrite"` | Appwrite server container image repository |
-| `image.tag` | string | `"2.7.5"` | Appwrite server container image tag |
+| `image.tag` | string | `"2.8.2"` | Appwrite server container image tag |
 | `image.pullPolicy` | string | `"IfNotPresent"` | Kubernetes image pull policy |
 | `console.containerPort` | int | `3000` | HTTP port listened on by the Appwrite Console process |
 | `console.servicePort` | int | `80` | Cluster-facing Console Service port |
 | `console.image.repository` | string | `"docker.io/appwrite/new"` | Appwrite Console container image repository |
-| `console.image.tag` | string | `"1.2.181-self-hosted"` | Appwrite Console container image tag |
+| `console.image.tag` | string | `"1.2.533-self-hosted"` | Appwrite Console container image tag |
 | `console.image.pullPolicy` | string | `"IfNotPresent"` | Console image pull policy |
 | `console.resources` | map | `50m/128Mi` req, `500m/512Mi` lim | CPU/memory requests and limits for Console pods |
 | `imagePullSecrets` | list | `[]` | Secrets for authenticating against private container registries |
@@ -143,7 +143,7 @@ timoni -n default delete appwrite
 | `realtime.tolerations` | list | `[]` | Tolerations overrides for Realtime pods |
 | `realtime.podAnnotations` | map | `{}` | Pod annotations for Realtime pods |
 | `workers.resources` | map | `50m/128Mi` req, `500m/512Mi` lim | Default CPU/memory requests and limits for all worker pods |
-| `workers.<name>.enabled` | bool | `true` (`audits`: `false`) | Toggle each of the 15 worker Deployments (`audits` must remain `false`) |
+| `workers.<name>.enabled` | bool | `true` (`audits`, `executions`, `mails`: `false`) | Toggle each worker Deployment (`audits`, `executions`, and `mails` removed upstream) |
 | `workers.<name>.replicaCount` | int | `1` | Replica count for an individual worker Deployment |
 | `workers.<name>.resources` | map | `{}` | Per-worker resource overrides (falls back to `workers.resources`) |
 | `schedulers.functions.enabled` | bool | `true` | Enable functions scheduler Deployment |
@@ -291,6 +291,14 @@ values: {
 - [Official Appwrite Repository](https://github.com/appwrite/appwrite)
 - [Appwrite Documentation](https://appwrite.io/docs)
 - [Timoni Documentation](https://timoni.sh)
+
+## Changelog
+
+### 0.1.1 - 2026-12-28
+- **Changed:** Upgraded Appwrite server container image from `2.7.5` to `2.8.2` (`docker.io/appwrite/appwrite:2.8.2`).
+- **Changed:** Upgraded Appwrite Console container image to `1.2.533-self-hosted` (`docker.io/appwrite/new:1.2.533-self-hosted`).
+- **Fixed:** Disabled `workers.executions` and `workers.mails` by default since `worker-executions` and `worker-mails` executables were removed in Appwrite `2.8.2`.
+- **Changed:** Synced `images.cue` with bundled MariaDB (`13.1.2`) and Valkey (`9.2`) versions.
 
 ## Kubesec Scan Scores
 
