@@ -156,7 +156,7 @@ values: {
 		}
 		image: {
 			repository: "docker.io/library/postgres"
-			tag:        "18.6-trixie"
+			tag:        "18.7-trixie"
 			pullPolicy: "IfNotPresent"
 			digest:     ""
 		}

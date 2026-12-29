@@ -15,7 +15,7 @@
 ## Components
 - **Automatisch Core (`deploy`):** Primary web and API server running `docker.io/automatischio/automatisch:0.15.0` on port 3000, with an init container that verifies database connectivity prior to startup.
 - **Application Secret (`appSecret`):** Securely stores the cryptographic `ENCRYPTION_KEY`, `APP_SECRET_KEY`, and `WEBHOOK_SECRET_KEY` required by Automatisch to protect encrypted credentials and sign outgoing webhooks.
-- **PostgreSQL Subchart (`pgDeploy`, `pgSVC`, `pgHeadlessSVC`, `pgSecret`):** Dedicated PostgreSQL 18 StatefulSet (`docker.io/library/postgres:18.6-trixie`) with persistent volume storage (`8Gi`), headless service, and automated secret generation.
+- **PostgreSQL Subchart (`pgDeploy`, `pgSVC`, `pgHeadlessSVC`, `pgSecret`):** Dedicated PostgreSQL 18 StatefulSet (`docker.io/library/postgres:18.7-trixie`) with persistent volume storage (`8Gi`), headless service, and automated secret generation.
 - **Redis Subchart (`redisDeploy`, `redisSVC`, `redisHeadlessSVC`):** Dedicated Redis 8 StatefulSet (`docker.io/library/redis:8.8.3`) managing message broker queues and caching with persistent volume storage (`8Gi`).
 - **Kubernetes Service (`svc`):** ClusterIP service exposing port 80 (named `http`) routing internally to container port 3000.
 - **Ingress (`ingress`):** Optional Ingress resource routing traffic from your cluster ingress controller (e.g. Traefik, NGINX) to the Automatisch service.
@@ -157,7 +157,7 @@ timoni -n default delete automatisch
 | `postgresql.auth.username` | string | `"automatisch"` | Database user created on first run |
 | `postgresql.auth.password` | string | `"change-me-please-db-password!"` | Password for the PostgreSQL database user |
 | `postgresql.image.repository` | string | `"docker.io/library/postgres"` | PostgreSQL container image repository |
-| `postgresql.image.tag` | string | `"18.6-trixie"` | PostgreSQL container image tag |
+| `postgresql.image.tag` | string | `"18.7-trixie"` | PostgreSQL container image tag |
 | `postgresql.persistence.enabled` | bool | `true` | Enable persistent storage for PostgreSQL data |
 | `postgresql.persistence.size` | string | `"8Gi"` | Persistent Volume size requested for PostgreSQL |
 | `postgresql.resources.requests.cpu` | string | `"100m"` | CPU request for PostgreSQL subchart |
@@ -209,6 +209,9 @@ values: {
 - [Timoni Documentation](https://timoni.sh)
 
 ## Changelog
+
+### 0.1.3 - 2026-12-28
+- **Changed:** Upgraded PostgreSQL subchart container image from `18.6-trixie` to `18.7-trixie` (`docker.io/library/postgres:18.7-trixie`).
 
 ### 0.1.1 - 2026-10-23
 - **Changed:** Upgraded Redis subchart container image from `8.8.2` to `8.8.3` (`docker.io/library/redis:8.8.3`).
