@@ -4,7 +4,7 @@ package main
 values: {
 	image: {
 		repository: *"docker.io/collabora/code" | string
-		tag:        *"26.04.4.1.1" | string
+		tag:        *"26.04.7.1.1" | string
 		digest:     *"sha256:1efda3043e8b9cb437d1b6c6efe20cc3753760e634de012b8dac391da488bf97" | string
 	}
 	test: image: {

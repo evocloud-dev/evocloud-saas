@@ -11,7 +11,7 @@ values: {
 	image: {
 		repository: "docker.io/collabora/code"
 		pullPolicy: "IfNotPresent"
-		tag:        "26.04.5.2.1"
+		tag:        "26.04.7.1.1"
 		digest:     ""
 	}
 
@@ -203,7 +203,7 @@ values: {
 			}
 			image: {
 				repository: "docker.io/alpine"
-				tag:        "3.24.3"
+				tag:        "3.25.1"
 			}
 			securityContext: {
 				runAsUser: 1001
@@ -374,7 +374,7 @@ values: {
 			enabled: true
 			image: {
 				repository: "docker.io/alpine/k8s"
-				tag:        "1.34.12"
+				tag:        "1.38.0"
 				pullPolicy: "IfNotPresent"
 			}
 		}

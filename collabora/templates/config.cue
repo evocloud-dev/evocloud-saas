@@ -142,7 +142,7 @@ import (
 			}
 			image: {
 				repository: *"docker.io/alpine" | string
-				tag:        *"3.24.3" | string
+				tag:        *"3.25.1" | string
 			}
 			securityContext?: corev1.#SecurityContext & {
 				runAsUser: *1001 | string
@@ -416,7 +416,7 @@ import (
 			enabled: *true | bool
 			image: {
 				repository: *"docker.io/alpine/k8s" | string
-				tag:        *"1.34.12" | string
+				tag:        *"1.38.0" | string
 				pullPolicy: *"IfNotPresent" | string
 			}
 		}
