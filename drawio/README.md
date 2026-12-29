@@ -5,11 +5,11 @@
 [draw.io](https://www.drawio.com/) (formerly diagrams.net) is free, open-source online diagramming and whiteboarding software for creating flowcharts, process diagrams, org charts, UML, ER, and network diagrams.
 
 ## Application Information
-- **Version:** `32.6.1`
+- **Version:** `33.0.9`
 - **Official Website:** [https://www.drawio.com/](https://www.drawio.com/)
 - **Upstream Project:** [https://github.com/jgraph/drawio](https://github.com/jgraph/drawio)
 - **Container Base:**
-  - Drawio Application: [docker.io/jgraph/drawio](https://hub.docker.com/r/jgraph/drawio) (`docker.io/jgraph/drawio:32.6.1@sha256:3d0a5a5ffb4f76abcecd9d17ae1373e3eefd0db07b657c545637dc9c6a7412e1`)
+  - Drawio Application: [docker.io/jgraph/drawio](https://hub.docker.com/r/jgraph/drawio) (`docker.io/jgraph/drawio:33.0.9@sha256:cd0eb69925067802fb74735e7730a6d5044f5d6c0405901061981c8617d51626`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
 ## Components
@@ -102,7 +102,7 @@ timoni -n default delete drawio
 | `metadata.labels` | `object` | `{}` | Additional labels applied to all module resources |
 | `metadata.annotations` | `object` | `{}` | Annotations applied to all module resources |
 | `image.repository` | `string` | `"docker.io/jgraph/drawio"` | Container image repository |
-| `image.tag` | `string` | `"32.6.1@sha256:3d0a5a5ffb4f76abcecd9d17ae1373e3eefd0db07b657c545637dc9c6a7412e1"` | Container image release tag and digest |
+| `image.tag` | `string` | `"33.0.9@sha256:cd0eb69925067802fb74735e7730a6d5044f5d6c0405901061981c8617d51626"` | Container image release tag and digest |
 | `image.digest` | `string` | `""` | Container image SHA256 digest |
 | `image.pullPolicy` | `string` | `"IfNotPresent"` | Kubernetes image pull policy |
 | `imagePullSecrets` | `list` | `[]` | Registry credentials for private mirrors |
@@ -160,18 +160,11 @@ timoni -n default delete drawio
 
 ## Changelog
 
+### 0.1.2 - 2026-12-29
+- **Changed:** Upgraded Drawio container image from `32.6.1` to `33.0.9` (`docker.io/jgraph/drawio:33.0.9@sha256:cd0eb69925067802fb74735e7730a6d5044f5d6c0405901061981c8617d51626`).
+
 ### 0.1.1 - 2026-10-26
 - **Changed:** Upgraded Drawio container image from `32.5.5` to `32.6.1` (`docker.io/jgraph/drawio:32.6.1@sha256:3d0a5a5ffb4f76abcecd9d17ae1373e3eefd0db07b657c545637dc9c6a7412e1`).
-
-| Workload | Kind | Kubesec Score | Status |
-|---|---|---|---|
-| Drawio Server (`drawio`) | Deployment | 10 points | ✅ |
-
-## Additional Resources
-- [Official Drawio Website](https://www.drawio.com/)
-- [Official Drawio Documentation](https://www.drawio.com/doc/)
-- [Drawio GitHub Repository](https://github.com/jgraph/drawio)
-- [Timoni Documentation](https://timoni.sh)
 
 ## Kubesec Scan Scores
 
