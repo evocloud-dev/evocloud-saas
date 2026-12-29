@@ -12,7 +12,7 @@ values: {
 	app: {
 		image: {
 			repository: "docker.io/fleetbase/fleetbase-api"
-			tag:        "v0.7.75"
+			tag:        "v0.10.2"
 			digest:     ""
 		}
 		replicas:    1
@@ -110,7 +110,7 @@ values: {
 	console: {
 		image: {
 			repository: "docker.io/fleetbase/fleetbase-console"
-			tag:        "v0.7.75"
+			tag:        "v0.10.2"
 			digest:     ""
 		}
 		enabled:    true
@@ -201,7 +201,7 @@ values: {
 	socket: {
 		image: {
 			repository: "docker.io/socketcluster/socketcluster"
-			tag:        "v20.0.2"
+			tag:        "v21.1.0"
 			digest:     ""
 		}
 		enabled:  true
@@ -349,7 +349,7 @@ values: {
 	// -- Gateway API HTTPRoute exposure to an existing Gateway.
 	gatewayAPI: {
 		// -- Enable this capability.
-		enabled: true
+		enabled: false
 		// -- GatewayClass name.
 		gatewayClassName: ""
 		// -- Route definitions with parentRefs, hostnames, rules, labels and annotations.

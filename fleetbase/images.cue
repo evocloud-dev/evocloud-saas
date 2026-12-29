@@ -4,7 +4,7 @@ package main
 values: {
 	app: image: {
 		repository: *"docker.io/fleetbase/fleetbase-api" | string
-		tag:        *"v0.7.75" | string
+		tag:        *"v0.10.2" | string
 		digest:     *"" | string
 	}
 	httpd: image: {
@@ -14,12 +14,12 @@ values: {
 	}
 	console: image: {
 		repository: *"docker.io/fleetbase/fleetbase-console" | string
-		tag:        *"v0.7.75" | string
+		tag:        *"v0.10.2" | string
 		digest:     *"" | string
 	}
 	socket: image: {
 		repository: *"docker.io/socketcluster/socketcluster" | string
-		tag:        *"v20.0.2" | string
+		tag:        *"v21.1.0" | string
 		digest:     *"" | string
 	}
 	database: image: {

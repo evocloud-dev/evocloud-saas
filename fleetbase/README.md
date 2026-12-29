@@ -4,14 +4,14 @@
 [Fleetbase](https://fleetbase.io/) is an open-source, modular logistics and supply chain operating system. It provides dispatch, fleet management, live tracking, commerce, warehousing, and finance in a unified cloud-native platform with a REST API, webhooks, and an extension ecosystem. It supports self-hosting on Kubernetes infrastructure or managing operations via Fleetbase Cloud.
 
 ## Application Information
-- **Version:** `0.7.75`
+- **Version:** `0.10.2`
 - **Official Website:** [https://fleetbase.io/](https://fleetbase.io/)
 - **Upstream Project:** [https://github.com/fleetbase/fleetbase](https://github.com/fleetbase/fleetbase)
 - **Container Base:**
-  - Fleetbase API Application: [docker.io/fleetbase/fleetbase-api](https://hub.docker.com/r/fleetbase/fleetbase-api) (`docker.io/fleetbase/fleetbase-api:v0.7.75`)
+  - Fleetbase API Application: [docker.io/fleetbase/fleetbase-api](https://hub.docker.com/r/fleetbase/fleetbase-api) (`docker.io/fleetbase/fleetbase-api:v0.10.2`)
   - HTTPD Reverse Proxy: [docker.io/nginx](https://hub.docker.com/_/nginx) (`docker.io/nginx:stable-alpine@sha256:583b7f2fce1cdb8da5ad5c39ebd3c33b98b87d493190e548bdee1fa8c619c311`)
-  - Fleetbase Console Web UI: [docker.io/fleetbase/fleetbase-console](https://hub.docker.com/r/fleetbase/fleetbase-console) (`docker.io/fleetbase/fleetbase-console:v0.7.75`)
-  - SocketCluster Broker: [docker.io/socketcluster/socketcluster](https://hub.docker.com/r/socketcluster/socketcluster) (`docker.io/socketcluster/socketcluster:v20.0.2`)
+  - Fleetbase Console Web UI: [docker.io/fleetbase/fleetbase-console](https://hub.docker.com/r/fleetbase/fleetbase-console) (`docker.io/fleetbase/fleetbase-console:v0.10.2`)
+  - SocketCluster Broker: [docker.io/socketcluster/socketcluster](https://hub.docker.com/r/socketcluster/socketcluster) (`docker.io/socketcluster/socketcluster:v21.1.0`)
   - Database Backend (MySQL): [docker.io/mysql](https://hub.docker.com/_/mysql) (`docker.io/mysql:8.4-oracle@sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902`)
   - Cache & Message Bus (Redis/Valkey): [docker.io/valkey/valkey](https://hub.docker.com/r/valkey/valkey) (`docker.io/valkey/valkey:9.2@sha256:247b5e730bdc9dc29fddb8274d1731b203a1a1a46af63eae3a9d55b4bf74853f`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
@@ -105,7 +105,7 @@ timoni -n fleet delete fleet
 | `app.autoscaling.maxReplicas` | int | `5` | Maximum replica count for application autoscaling |
 | `app.autoscaling.targetCPUUtilizationPercentage` | int | `80` | Target CPU utilization percentage |
 | `app.image.repository` | string | `docker.io/fleetbase/fleetbase-api` | API container image repository |
-| `app.image.tag` | string | `v0.7.75` | API container image tag |
+| `app.image.tag` | string | `v0.10.2` | API container image tag |
 | `app.replicas` | int | `1` | Replica count for application deployment |
 | `app.port` | int | `8000` | Port for application container |
 | `app.service.port` | int | `8000` | Service port for Fleetbase API |
@@ -131,7 +131,7 @@ timoni -n fleet delete fleet
 | `httpd.resources.limits.cpu` | string | `200m` | CPU limit for HTTPD container |
 | `httpd.resources.limits.memory` | string | `256Mi` | Memory limit for HTTPD container |
 | `console.image.repository` | string | `docker.io/fleetbase/fleetbase-console` | Console frontend image repository |
-| `console.image.tag` | string | `v0.7.75` | Console frontend image tag |
+| `console.image.tag` | string | `v0.10.2` | Console frontend image tag |
 | `console.enabled` | bool | `true` | Enable Fleetbase Console web UI |
 | `console.replicas` | int | `1` | Replica count for Console deployment |
 | `console.port` | int | `4200` | Port exposed by Console container |
@@ -155,7 +155,7 @@ timoni -n fleet delete fleet
 | `scheduler.resources.limits.cpu` | string | `200m` | CPU limit for scheduler container |
 | `scheduler.resources.limits.memory` | string | `256Mi` | Memory limit for scheduler container |
 | `socket.image.repository` | string | `docker.io/socketcluster/socketcluster` | SocketCluster image repository |
-| `socket.image.tag` | string | `v20.0.2` | SocketCluster image tag |
+| `socket.image.tag` | string | `v21.1.0` | SocketCluster image tag |
 | `socket.enabled` | bool | `true` | Enable SocketCluster real-time event broker |
 | `socket.port` | int | `8000` | Port for SocketCluster container |
 | `socket.service.port` | int | `8000` | Service port for SocketCluster broker |
@@ -280,6 +280,12 @@ values: {
 - [API Reference](https://www.fleetbase.io/docs/api)
 - [Fleetbase GitHub Repository](https://github.com/fleetbase/fleetbase)
 - [Timoni Documentation](https://timoni.sh)
+
+## Changelog
+
+### 0.1.2 - 2026-12-29
+- **Changed:** Upgraded Fleetbase API and Console container images from `v0.7.75` to `v0.10.2` (`docker.io/fleetbase/fleetbase-api:v0.10.2`, `docker.io/fleetbase/fleetbase-console:v0.10.2`).
+- **Changed:** Upgraded SocketCluster broker image from `v20.0.2` to `v21.1.0` (`docker.io/socketcluster/socketcluster:v21.1.0`).
 
 ## Kubesec Scan Scores
 
