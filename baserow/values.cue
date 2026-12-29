@@ -29,7 +29,7 @@ values: {
 			registry: "docker.io"
 			repository: "baserow/web-frontend"
 			pullPolicy: "Always"
-			tag: "2.4.1"
+			tag: "3.0.2"
 		}
 
 		// -- If defined, uses a Secret to pull an image from a private Docker registry or repository.
@@ -193,7 +193,7 @@ values: {
 				registry: "docker.io"
 				repository: "baserow/backend"
 				pullPolicy: "Always"
-				tag: "2.4.1"
+				tag: "3.0.2"
 			}
 			//  If defined, uses a Secret to pull an image from a private Docker registry or repository.
 			imagePullSecrets: []
@@ -339,7 +339,7 @@ values: {
 					// -- image pull policy
 					pullPolicy: "Always"
 					// -- Overrides the image tag
-					tag: "2.4.1"
+					tag: "3.0.2"
 				}
 				// -- If defined, uses a Secret to pull an image from a private Docker registry or repository.
 				imagePullSecrets: []
@@ -430,7 +430,7 @@ values: {
 					// -- image pull policy
 					pullPolicy: "Always"
 					// -- Overrides the image tag
-					tag: "2.4.1"
+					tag: "3.0.2"
 				}
 				imagePullSecrets: []
 				podAnnotations: {}
@@ -500,7 +500,7 @@ values: {
 					// -- image pull policy
 					pullPolicy: "Always"
 					// -- Overrides the image tag
-					tag: "2.4.1"
+					tag: "3.0.2"
 				}
 				imagePullSecrets: []
 				podAnnotations: {}
@@ -560,7 +560,7 @@ values: {
 					// -- image pull policy
 					pullPolicy: "Always"
 					// -- Overrides the image tag
-					tag: "2.4.1"
+					tag: "3.0.2"
 				}
 				imagePullSecrets: []
 				podAnnotations: {}
@@ -778,7 +778,7 @@ values: {
 				// -- image pull policy
 				pullPolicy: "Always"
 				// -- Overrides the image tag
-				tag: "2.4.1"
+				tag: "3.0.2"
 			}
 			// -- If defined, uses a Secret to pull an image from a private Docker registry or repository.
 			imagePullSecrets: []
@@ -922,7 +922,7 @@ values: {
 			registry: "docker.io"
 			repository: "baserow/backend"
 			pullPolicy: "Always"
-			tag: "2.4.1"
+			tag: "3.0.2"
 		}
 		imagePullSecrets: []
 		priorityClassName: ""
@@ -972,7 +972,7 @@ values: {
 		image: {
 			registry: "docker.io"
 			repository: "library/postgres"
-			tag: "18.6"
+			tag: "18.7"
 		}
 		auth: {
 			// -- Name for a custom database to create
@@ -1167,7 +1167,7 @@ values: {
 		image: {
 			registry:   "docker.io"
 			repository: "caddy"
-			tag:        "2.11.7"
+			tag:        "2.11.9"
 		}
 		resources: {
 			limits: {
@@ -1187,7 +1187,7 @@ values: {
 			registry:   "docker.io"
 			repository: "baserow/embeddings"
 			pullPolicy: "Always"
-			tag:        "2.3.3"
+			tag:        "1.1.1"
 		}
 		imagePullSecrets: []
 		podAnnotations: {}

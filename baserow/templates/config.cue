@@ -93,7 +93,7 @@ import (
 		registry:   *"docker.io" | string
 		repository: *"baserow/web-frontend" | string
 		pullPolicy: *"Always" | "IfNotPresent" | "Never"
-		tag:        *"2.4.1" | string
+		tag:        *"3.0.2" | string
 	}
 	imagePullSecrets: [...timoniv1.#ObjectReference] | *[]
 	podAnnotations: {[string]: string} | *{}
@@ -170,7 +170,7 @@ import (
 		registry:   *"docker.io" | string
 		repository: *"baserow/backend" | string
 		pullPolicy: *"Always" | "IfNotPresent" | "Never"
-		tag:        *"2.4.1" | string
+		tag:        *"3.0.2" | string
 	}
 	imagePullSecrets: [...timoniv1.#ObjectReference] | *[]
 	podAnnotations: {[string]: string} | *{}
@@ -243,7 +243,7 @@ import (
 		registry:   *"docker.io" | string
 		repository: *"baserow/backend" | string
 		pullPolicy: *"Always" | "IfNotPresent" | "Never"
-		tag:        *"2.4.1" | string
+		tag:        *"3.0.2" | string
 	}
 	imagePullSecrets: [...timoniv1.#ObjectReference] | *[]
 	podAnnotations: {[string]: string} | *{}
@@ -300,7 +300,7 @@ import (
 		registry:   *"docker.io" | string
 		repository: *"baserow/backend" | string
 		pullPolicy: *"Always" | "IfNotPresent" | "Never"
-		tag:        *"2.4.1" | string
+		tag:        *"3.0.2" | string
 	}
 	imagePullSecrets: [...timoniv1.#ObjectReference] | *[]
 	priorityClassName:    *"" | string
@@ -347,7 +347,7 @@ import (
 	image: {
 		registry:   *"docker.io" | string
 		repository: *"postgres" | string
-		tag:        *"18.6" | string
+		tag:        *"18.7" | string
 	}
 	auth: {
 		database:       *"baserow" | string
@@ -476,7 +476,7 @@ import (
 	image: {
 		registry:   *"docker.io" | string
 		repository: *"caddy" | string
-		tag:        *"2.11.7" | string
+		tag:        *"2.11.9" | string
 	}
 	resources?: corev1.#ResourceRequirements
 }
