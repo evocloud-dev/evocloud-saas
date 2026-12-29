@@ -8,7 +8,7 @@ values: {
 	podAnnotations: "cluster-autoscaler.kubernetes.io/safe-to-evict": "true"
 	image: {
 		repository: "docker.io/library/ghost"
-		tag:        "6.75.0"
+		tag:        "6.85.2"
 	}
 	test: {
 		enabled: true
