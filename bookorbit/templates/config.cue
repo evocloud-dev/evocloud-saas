@@ -29,7 +29,7 @@ import (
 		replicaCount: *1 | int & >0
 		image: {
 			repository: *"ghcr.io/bookorbit/bookorbit" | string
-			tag:        *"latest" | string
+			tag:        *"3.14.0" | string
 			pullPolicy: *"IfNotPresent" | "Always" | "Never"
 		}
 		service: {
@@ -102,7 +102,7 @@ import (
 		replicaCount: *1 | int & >0
 		image: {
 			repository: *"ghcr.io/remsky/kokoro-fastapi-cpu" | string
-			tag:        *"v0.10.0" | string
+			tag:        *"v0.11.0" | string
 			pullPolicy: *"IfNotPresent" | "Always" | "Never"
 		}
 		service: {
@@ -125,7 +125,7 @@ import (
 		replicaCount: *1 | int & >0
 		image: {
 			repository: *"ghcr.io/bookorbit/bookorbit-read-aloud-worker" | string
-			tag:        *"latest" | string
+			tag:        *"3.14.0" | string
 			pullPolicy: *"IfNotPresent" | "Always" | "Never"
 		}
 		service: {
