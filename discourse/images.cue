@@ -4,8 +4,8 @@ package main
 values: {
 	image: {
 		repository: *"docker.io/discourse/discourse" | string
-		tag:        *"2026.7.5" | string
-		digest:     *"sha256:284bdb7b6fa0e932d0e8a862c730d024abfeeb85c872dd7833154a134eeaa403" | string
+		tag:        *"2026.7.8" | string
+		digest:     *"sha256:ef91a41afad552c620ed8640074719e362d6955e731948ed2505f0efed53802d" | string
 	}
 	waitForServices: image: {
 		repository: *"docker.io/library/busybox" | string
@@ -14,7 +14,7 @@ values: {
 	}
 	postgresql: image: {
 		repository: *"docker.io/pgvector/pgvector" | string
-		tag:        *"0.8.7-pg18-trixie@sha256:5895949dfcdf308eb0cd31c950c93c14895c77f33fbedfecf1fa511ab1d4bcd2" | string
+		tag:        *"1.0.0-pg18-trixie@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d" | string
 		digest:     *"" | string
 	}
 	redis: image: {
