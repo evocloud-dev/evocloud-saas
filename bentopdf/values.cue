@@ -19,7 +19,7 @@ values: {
 		// -- Repository.
 		repository: "ghcr.io/alam00000/bentopdf"
 		// -- Verified stable image tag.
-		tag: "2.8.11"
+		tag: "2.8.12"
 		// -- Digest.
 		digest: ""
 		// -- Kubernetes pull policy.
@@ -246,7 +246,7 @@ values: {
 			// -- Repository.
 			repository: "docker.io/nginx/nginx-prometheus-exporter"
 			// -- Tag.
-			tag: "1.5.3"
+			tag: "1.5.5"
 			// -- Digest.
 			digest: ""
 			// -- Pull Policy.
