@@ -436,9 +436,9 @@ import (
 		run_cmd "php artisan storage:link" || echo "Storage link failed, continuing..."
 		
 		if [ "\(#config.coolifyApp.migration.runSeeders)" = "true" ]; then
-			# Run database seeders
+			# Run production database seeders (creates root user from ROOT_USER_* env vars)
 			echo "Running database seeders..."
-			run_cmd "php artisan db:seed --force --no-interaction"
+			run_cmd "php artisan db:seed --class=ProductionSeeder --force --no-interaction"
 		fi
 		
 		echo "Database migration completed successfully"
