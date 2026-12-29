@@ -146,7 +146,7 @@ import (
 						name:  "populate-client-dist"
 						image: #config.image.reference
 						imagePullPolicy: #config.image.pullPolicy
-						command: ["sh", "-c", "cp -r /app/apps/client/dist/. /mnt/client-dist/"]
+						command: ["node", "-e", "require('fs').cpSync('/app/apps/client/dist', '/mnt/client-dist', {recursive: true})"]
 						volumeMounts: [
 							{
 								name:      "client-dist"
