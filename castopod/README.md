@@ -7,13 +7,13 @@
 > On first boot, the `setup` init container waits for MariaDB, generates `/var/www/html/.env`, runs database migrations, and—when `castopod.admin.create: true`—creates the initial superadmin account automatically. If `castopod.admin.password` or `analytics.salt` are left empty without an `existingSecret`, deterministic fallback values are derived from the instance namespace and name; for production deployments, supply explicit values or reference existing Kubernetes Secrets.
 
 ## Application Information
-- **Version:** 1.15.7
+- **Version:** 1.15.8
 - **Upstream Project:** [https://code.castopod.org/adaures/castopod](https://code.castopod.org/adaures/castopod)
-- **Container Base:** [docker.io/castopod/castopod](https://hub.docker.com/r/castopod/castopod) (`docker.io/castopod/castopod:1.15.7`)
+- **Container Base:** [docker.io/castopod/castopod](https://hub.docker.com/r/castopod/castopod) (`docker.io/castopod/castopod:1.15.8`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
 ## Components
-- **Castopod Application (`deploy`, `svc`):** Primary FrankenPHP web server (`docker.io/castopod/castopod:1.15.7`) listening on port `8080` (exposed via ClusterIP Service port `80`), with a `setup` init container for MariaDB readiness/bootstrap/migrations/superadmin creation, `/healthcheck` startup/liveness/readiness probes, and an optional `scheduler` (`supercronic`) sidecar container running `spark tasks:run`.
+- **Castopod Application (`deploy`, `svc`):** Primary FrankenPHP web server (`docker.io/castopod/castopod:1.15.8`) listening on port `8080` (exposed via ClusterIP Service port `80`), with a `setup` init container for MariaDB readiness/bootstrap/migrations/superadmin creation, `/healthcheck` startup/liveness/readiness probes, and an optional `scheduler` (`supercronic`) sidecar container running `spark tasks:run`.
 - **Application Secrets (`analytics-secret`, `admin-secret`, `db-secret`, `backup-secret`):** Manages `analytics-salt`, `admin-password`, optional external database password, and optional S3 backup credentials (each skipped when its corresponding `existingSecret` is provided).
 - **Persistent Storage (`pvc`):** PersistentVolumeClaim (`-data`, default `10Gi`, `ReadWriteOnce`) mounted at `/var/www/html/writable` and `/var/www/html/public/media` (`subPath: public-media`), or `emptyDir` when `persistence.enabled: false`.
 - **MariaDB (`mariadb-sts`, `mariadb-svc`, `mariadb-headless`, `mariadb-secret`, `mariadb-config`, `mariadb-initdb`):** Dedicated standalone MariaDB StatefulSet (`docker.io/library/mariadb:13.1.2`) with persistent storage (`8Gi`), headless and ClusterIP services, `my.cnf` config, bootstrap init script, and automated auth secret.
@@ -110,7 +110,7 @@ timoni -n default delete castopod
 | `metadata.labels` | map | `{}` | Timoni standard labels applied to all resources |
 | `metadata.annotations` | map | unset | Timoni standard annotations applied to all resources |
 | `image.repository` | string | `"docker.io/castopod/castopod"` | Castopod container image repository |
-| `image.tag` | string | `"1.15.7"` | Pinned Castopod image tag (floating tags are rejected) |
+| `image.tag` | string | `"1.15.8"` | Pinned Castopod image tag (floating tags are rejected) |
 | `image.digest` | string | `""` | Optional immutable image digest |
 | `image.pullPolicy` | string | `"IfNotPresent"` | Kubernetes image pull policy |
 | `imagePullSecrets` | list | `[]` | Secrets for authenticating against private container registries |
@@ -296,6 +296,11 @@ values: {
 - [Official Castopod Repository](https://code.castopod.org/adaures/castopod)
 - [Castopod Documentation](https://docs.castopod.org/)
 - [Timoni Documentation](https://timoni.sh)
+
+## Changelog
+
+### 0.1.1 - 2026-12-28
+- **Changed:** Upgraded Castopod container image from `1.15.7` to `1.15.8` (`docker.io/castopod/castopod:1.15.8`).
 
 ## Kubesec Scan Scores
 
