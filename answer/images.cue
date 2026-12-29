@@ -4,12 +4,12 @@ package main
 values: {
 	image: {
 		repository: *"docker.io/apache/answer" | string
-		tag:        *"2.0.3" | string
+		tag:        *"2.0.4" | string
 		digest:     *"" | string
 	}
 	postgresql: image: {
 		repository: *"docker.io/library/postgres" | string
-		tag:        *"18.6-trixie" | string
+		tag:        *"18.7-trixie" | string
 		digest:     *"" | string
 	}
 	mysql: image: {
