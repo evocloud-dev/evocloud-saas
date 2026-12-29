@@ -5,12 +5,12 @@
 [Discourse](https://www.discourse.org/) is an open-source, modern discussion platform built for community collaboration, long-form discussion, and real-time chat. It features end-to-end conversation management, robust trust levels, full-text vector search capabilities via pgvector, high-performance Redis caching, and asynchronous job processing powered by Sidekiq and Unicorn web workers.
 
 ## Application Information
-- **Version:** `2026.7.5`
+- **Version:** `2026.7.8`
 - **Official Website:** [https://www.discourse.org/](https://www.discourse.org/)
 - **Upstream Project:** [https://github.com/discourse/discourse](https://github.com/discourse/discourse)
 - **Container Base:**
-  - Discourse Application: [docker.io/discourse/discourse](https://hub.docker.com/r/discourse/discourse) (`discourse/discourse:2026.7.5@sha256:284bdb7b6fa0e932d0e8a862c730d024abfeeb85c872dd7833154a134eeaa403`)
-  - Database Backend (PostgreSQL): [docker.io/pgvector/pgvector](https://hub.docker.com/r/pgvector/pgvector) (`pgvector/pgvector:0.8.7-pg18-trixie@sha256:5895949dfcdf308eb0cd31c950c93c14895c77f33fbedfecf1fa511ab1d4bcd2`)
+  - Discourse Application: [docker.io/discourse/discourse](https://hub.docker.com/r/discourse/discourse) (`discourse/discourse:2026.7.8@sha256:ef91a41afad552c620ed8640074719e362d6955e731948ed2505f0efed53802d`)
+  - Database Backend (PostgreSQL): [docker.io/pgvector/pgvector](https://hub.docker.com/r/pgvector/pgvector) (`pgvector/pgvector:1.0.0-pg18-trixie@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d`)
   - Cache Backend (Redis/Valkey): [docker.io/valkey/valkey](https://hub.docker.com/r/valkey/valkey) (`valkey:9.2`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
@@ -23,7 +23,7 @@
 - **PersistentVolumeClaim (`discourse`):** Persistent volume claim mounted at `/shared` for uploaded assets, backups, logs, and caches (`10Gi` default).
 - **Application Secret (`discourse`):** Retained Kubernetes Secret storing the generated Rails `secret_key_base`.
 - **ServiceAccount (`discourse`):** Dedicated unprivileged Kubernetes ServiceAccount with `automountServiceAccountToken: false`.
-- **Bundled PostgreSQL (`discourse-postgresql`):** Bundled standalone PostgreSQL StatefulSet with `pgvector` extension (`pgvector/pgvector:0.8.7-pg18-trixie`), automated schema and extension initialization scripts (`02-discourse.sh`), dedicated service account, and persistent data storage (`8Gi`).
+- **Bundled PostgreSQL (`discourse-postgresql`):** Bundled standalone PostgreSQL StatefulSet with `pgvector` extension (`pgvector/pgvector:1.0.0-pg18-trixie`), automated schema and extension initialization scripts (`02-discourse.sh`), dedicated service account, and persistent data storage (`8Gi`).
 - **Bundled Redis (`discourse-redis`):** Bundled standalone Redis StatefulSet (`redis:8.10.2`) with optional authentication, dedicated service account, and persistent data storage (`1Gi`).
 - **Gateway API HTTPRoute (`discourse`):** Optional Gateway API HTTPRoute resource for modern routing via Kubernetes Gateway API controllers.
 - **ExternalSecret (`discourse`):** Optional External Secrets Operator v1 resource for syncing application, database, and Redis credentials from external secret stores.
@@ -100,8 +100,8 @@ timoni -n default delete discourse
 | `commonLabels` | `object` | `{}` | Additional labels applied to all module resources |
 | `replicaCount` | `int` | `1` | Workload replica count (Discourse requires exactly 1 replica) |
 | `image.repository` | `string` | `"docker.io/discourse/discourse"` | Official Discourse container image repository |
-| `image.tag` | `string` | `"2026.7.5"` | Upstream ESR release tag |
-| `image.digest` | `string` | `"sha256:284bdb7b6fa0e932d0e8a862c730d024abfeeb85c872dd7833154a134eeaa403"` | Immutable multi-architecture OCI index digest |
+| `image.tag` | `string` | `"2026.7.8"` | Upstream ESR release tag |
+| `image.digest` | `string` | `"sha256:ef91a41afad552c620ed8640074719e362d6955e731948ed2505f0efed53802d"` | Immutable multi-architecture OCI index digest |
 | `image.pullPolicy` | `string` | `"IfNotPresent"` | Kubernetes image pull policy |
 | `imagePullSecrets` | `list` | `[]` | Registry credentials for private mirrors |
 | `discourse.hostname` | `string` | `"discourse.localhost"` | Public hostname for the forum |
@@ -125,7 +125,7 @@ timoni -n default delete discourse
 | `postgresql.enabled` | `bool` | `true` | Deploy bundled standalone PostgreSQL subchart |
 | `postgresql.architecture` | `string` | `"standalone"` | PostgreSQL architecture pattern |
 | `postgresql.image.repository` | `string` | `"docker.io/pgvector/pgvector"` | Container image repository for PostgreSQL |
-| `postgresql.image.tag` | `string` | `"0.8.7-pg18-trixie@sha256:5895..."` | Container image tag with pgvector extension |
+| `postgresql.image.tag` | `string` | `"1.0.0-pg18-trixie@sha256:63e9..."` | Container image tag with pgvector extension |
 | `postgresql.image.pullPolicy` | `string` | `"IfNotPresent"` | PostgreSQL image pull policy |
 | `postgresql.podSecurityContext.fsGroup` | `int` | `999` | PostgreSQL pod filesystem group GID |
 | `postgresql.podSecurityContext.fsGroupChangePolicy` | `string` | `"OnRootMismatch"` | Policy for volume ownership modifications |
@@ -240,6 +240,12 @@ timoni -n default delete discourse
 - [Official Discourse Documentation](https://meta.discourse.org/)
 - [Discourse GitHub Repository](https://github.com/discourse/discourse)
 - [Timoni Documentation](https://timoni.sh)
+
+## Changelog
+
+### 0.1.1 - 2026-12-28
+- **Changed:** Upgraded Discourse container image from `2026.7.5` to `2026.7.8` (`docker.io/discourse/discourse:2026.7.8@sha256:ef91a41afad552c620ed8640074719e362d6955e731948ed2505f0efed53802d`).
+- **Changed:** Upgraded bundled PostgreSQL pgvector image from `0.8.7-pg18-trixie` to `1.0.0-pg18-trixie` (`docker.io/pgvector/pgvector:1.0.0-pg18-trixie@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d`).
 
 ## Kubesec Scan Scores
 
