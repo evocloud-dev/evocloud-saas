@@ -21,7 +21,7 @@ values: {
 		// -- Immich server image repository.
 		repository: "ghcr.io/immich-app/immich-server"
 		// -- Immich server image tag.
-		tag: "v3.4.1"
+		tag: "v4.0.1"
 		// -- Immich server image pull policy.
 		pullPolicy: "IfNotPresent"
 	}
@@ -40,7 +40,7 @@ values: {
 			// -- Machine-learning image repository.
 			repository: "ghcr.io/immich-app/immich-machine-learning"
 			// -- Machine-learning image tag.
-			tag: "v3.4.1"
+			tag: "v4.0.1"
 			// -- Machine-learning image pull policy.
 			pullPolicy: "IfNotPresent"
 		}
@@ -188,7 +188,7 @@ values: {
 			// -- PostgreSQL image repository recommended by Immich.
 			repository: "ghcr.io/immich-app/postgres"
 			// -- PostgreSQL image tag with VectorChord and pgvectors.
-			tag: "14-vectorchord1.1.1-pgvector0.8.5"
+			tag: "14-vectorchord1.1.1-pgvector0.8.7"
 			// -- PostgreSQL image pull policy.
 			pullPolicy: "IfNotPresent"
 		}
@@ -290,7 +290,7 @@ values: {
 			// -- Redis/Valkey image repository.
 			repository: "docker.io/valkey/valkey"
 			// -- Redis/Valkey image tag.
-			tag: "8.1.11"
+			tag: "8.1.13"
 			// -- Redis/Valkey image pull policy.
 			pullPolicy: "IfNotPresent"
 		}
