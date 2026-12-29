@@ -10,7 +10,7 @@ package main
 values: {
 	image: {
 		repository: "docuseal/docuseal"
-		tag:        "3.3.4"
+		tag:        "3.4.5"
 		pullPolicy: "IfNotPresent"
 	}
 	env: {}
