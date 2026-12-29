@@ -256,7 +256,7 @@ values: {
 		// -- repository.
 		repository: "ghcr.io/toeverything/affine"
 		// -- tag.
-		tag: "0.27.4"
+		tag: "0.27.5"
 		// -- digest.
 		digest: ""
 		// -- pullPolicy.
@@ -464,7 +464,7 @@ values: {
 			// -- repository.
 			repository: "pgvector/pgvector"
 			// -- tag.
-			tag: "0.8.7-pg18-bookworm@sha256:2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11"
+			tag: "1.0.0-pg19-bookworm@sha256:986cfc0c9d6b25fd349053f44464ca2b0799593ceecadc47faf67c99059e8e61"
 			// -- digest.
 			digest: ""
 			// -- pullPolicy.

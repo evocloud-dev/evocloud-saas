@@ -152,9 +152,13 @@ import (
 			  AND NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = :'replication_username') \\gexec
 			SQL
 
-			# PostgreSQL 15+ revokes CREATE on the public schema for non-superusers.
-			# Grant schema privileges so the application user can run migrations.
+			# PostgreSQL 15+ revokes CREATE on the public schema for non-superusers,
+			# and POSTGRES_DB creates the database owned by POSTGRES_USER before this script runs.
+			# Transfer database ownership and grant schema privileges so the app user can create schemas and run migrations.
 			if [ -n "${APP_DATABASE}" ] && [ -n "${APP_USERNAME}" ]; then
+			  psql --username "${POSTGRES_USER}" --dbname postgres \\
+			    -c "ALTER DATABASE \\"${APP_DATABASE}\\" OWNER TO \\"${APP_USERNAME}\\";" \\
+			    -c "GRANT ALL PRIVILEGES ON DATABASE \\"${APP_DATABASE}\\" TO \\"${APP_USERNAME}\\";"
 			  psql --username "${POSTGRES_USER}" --dbname "${APP_DATABASE}" \\
 			    -c "GRANT ALL ON SCHEMA public TO \\"${APP_USERNAME}\\";"
 			fi

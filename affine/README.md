@@ -5,12 +5,12 @@
 [AFFiNE](https://affine.pro) is an open-source, all-in-one collaborative workspace that integrates notes, docs, and whiteboards. It features end-to-end synchronization, local-first storage, full-text vector search capabilities via pgvector, authenticated Redis caching, and persistent native identity signing keys.
 
 ## Application Information
-- **Version:** `0.27.4`
+- **Version:** `0.27.5`
 - **Official Website:** [https://affine.pro/](https://affine.pro/)
 - **Upstream Project:** [https://github.com/toeverything/AFFiNE](https://github.com/toeverything/AFFiNE)
 - **Container Base:**
-  - AFFiNE Application: [ghcr.io/toeverything/affine](https://github.com/toeverything/AFFiNE/pkgs/container/affine) (`ghcr.io/toeverything/affine:0.27.4`)
-  - Database Backend (PostgreSQL): [docker.io/pgvector/pgvector](https://hub.docker.com/r/pgvector/pgvector) (`pgvector/pgvector:0.8.7-pg18-bookworm@sha256:2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11`)
+  - AFFiNE Application: [ghcr.io/toeverything/affine](https://github.com/toeverything/AFFiNE/pkgs/container/affine) (`ghcr.io/toeverything/affine:0.27.5`)
+  - Database Backend (PostgreSQL): [docker.io/pgvector/pgvector](https://hub.docker.com/r/pgvector/pgvector) (`pgvector/pgvector:1.0.0-pg19-bookworm@sha256:986cfc0c9d6b25fd349053f44464ca2b0799593ceecadc47faf67c99059e8e61`)
   - Cache Backend (Redis/Valkey): [docker.io/valkey/valkey](https://hub.docker.com/r/valkey/valkey) (`docker.io/valkey/valkey:9.2`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
@@ -23,7 +23,7 @@
 - **PersistentVolumeClaim (`affine`):** Persistent volume claim mounted at `/home/node/.affine` for local workspace state, SEC1 signing keys, blobs, and avatars (`20Gi` default).
 - **Bootstrap Secret (`affine-bootstrap`):** Retained Kubernetes Secret storing the initial administrator password (`admin-password` key) with `helm.sh/resource-policy: keep`.
 - **ServiceAccount (`affine`):** Dedicated unprivileged Kubernetes ServiceAccount with `automountServiceAccountToken: false`.
-- **Bundled PostgreSQL (`affine-postgresql`):** Bundled standalone PostgreSQL with pgvector extension (`pgvector/pgvector:0.8.6-pg16-bookworm`), custom initialization scripts, and network isolation.
+- **Bundled PostgreSQL (`affine-postgresql`):** Bundled standalone PostgreSQL with pgvector extension (`pgvector/pgvector:1.0.0-pg19-bookworm`), custom initialization scripts, and network isolation.
 - **Bundled Redis (`affine-redis`):** Bundled standalone Redis instance with authentication, dedicated service account, persistent data storage (`5Gi`), and dedicated network policy.
 - **Gateway API HTTPRoute (`affine`):** Optional Gateway API HTTPRoute resource for routing traffic via Kubernetes Gateway API controllers.
 - **ExternalSecret (`affine`):** Optional External Secrets Operator v1 resource for syncing database, Redis, and bootstrap secrets from external secret stores.
@@ -88,7 +88,7 @@ timoni -n default delete affine
 | `commonLabels` | `object` | `{}` | Additional labels applied to all module resources |
 | `replicaCount` | `int` | `1` | Workload replica count (AFFiNE requires exactly 1 replica) |
 | `image.repository` | `string` | `"ghcr.io/toeverything/affine"` | Container image repository |
-| `image.tag` | `string` | `"0.27.4"` | Container image release tag |
+| `image.tag` | `string` | `"0.27.5"` | Container image release tag |
 | `image.pullPolicy` | `string` | `"IfNotPresent"` | Kubernetes image pull policy |
 | `imagePullSecrets` | `list` | `[]` | Registry credentials for private mirrors |
 | `extraEnv` | `list` | `[]` | Extra environment variables (managed variables reserved) |
@@ -176,6 +176,12 @@ timoni -n default delete affine
 - [Official AFFiNE Documentation](https://docs.affine.pro)
 - [AFFiNE GitHub Repository](https://github.com/toeverything/AFFiNE)
 - [Timoni Documentation](https://timoni.sh)
+
+## Changelog
+
+### 0.1.1 - 2026-12-28
+- **Changed:** Upgraded AFFiNE to `0.27.5` and bundled PostgreSQL pgvector to `1.0.0-pg19-bookworm`.
+
 
 ## Kubesec Scan Scores
 
