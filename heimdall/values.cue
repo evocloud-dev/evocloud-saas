@@ -29,7 +29,7 @@ values: {
 		// -- Container image repository
 		repository: "docker.io/linuxserver/heimdall"
 		// -- Image tag
-		tag: "2.8.3"
+		tag: "2.8.9"
 		// -- Image pull policy
 		pullPolicy: "IfNotPresent"
 		// -- Image digest
@@ -97,7 +97,7 @@ values: {
 
 		images: {
 			// -- Image for creating tar archives
-			archiver: "docker.io/library/alpine:3.22"
+			archiver: "docker.io/library/alpine:3.25"
 			// -- Image for uploading to S3
 			uploader: "docker.io/helmforge/mc:1.0.0"
 		}
