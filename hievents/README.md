@@ -12,7 +12,7 @@
 - **Container Base:**
   - Backend / Worker: `docker.io/daveearley/hi.events-backend:v1.11.3-beta`
   - Frontend: `docker.io/daveearley/hi.events-frontend:v1.11.3-beta`
-  - Web Proxy: `docker.io/nginx:1.30-alpine`
+  - Web Proxy: `docker.io/nginx:1.31-alpine`
   - PostgreSQL: `docker.io/postgres:18-alpine`
   - Valkey / Redis: `docker.io/valkey/valkey:9.1.2-alpine`
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
@@ -98,7 +98,7 @@ timoni -n default delete hievents
 | `frontend.image.tag` | `string` | `"v1.11.3-beta"` | Frontend container image tag |
 | `frontend.replicaCount` | `int` | `2` | Number of frontend replicas |
 | `webProxy.image.repository` | `string` | `"nginx"` | Reverse proxy image repository |
-| `webProxy.image.tag` | `string` | `"1.30-alpine"` | Reverse proxy image tag |
+| `webProxy.image.tag` | `string` | `"1.31-alpine"` | Reverse proxy image tag |
 | `postgresql.enabled` | `bool` | `true` | Deploy internal PostgreSQL StatefulSet |
 | `postgresql.image.tag` | `string` | `"18-alpine"` | PostgreSQL image tag |
 | `postgresql.persistence.size` | `string` | `"10Gi"` | Persistent storage size for database |
@@ -140,6 +140,9 @@ values: {
 ---
 
 ## Changelog
+
+### 0.1.4 - 2026-12-29
+- **Changed:** Upgraded NGINX reverse proxy container image from `1.30-alpine` to `1.31-alpine` (`docker.io/nginx:1.31-alpine`).
 
 ### 0.1.3 - 2026-10-26
 - **Changed:** Upgraded Hi.Events backend and worker container image from `v1.11.1-beta` to `v1.11.3-beta` (`daveearley/hi.events-backend:v1.11.3-beta`).

@@ -298,7 +298,7 @@ values: {
 		image: {
 			registry:   "docker.io"
 			repository: "nginx"
-			tag:        "1.30-alpine"
+			tag:        "1.31-alpine"
 			digest:     ""
 			pullPolicy: "IfNotPresent"
 		}
