@@ -51,9 +51,9 @@ values: {
 		// -- Official Documenso image repository.
 		repository: "ghcr.io/documenso/documenso"
 		// -- Pinned official Documenso release tag.
-		tag: "v2.22.0"
+		tag: "v2.23.1"
 		// -- Optional immutable manifest digest. When set, it takes precedence over tag.
-		digest: "sha256:f9976d2142d34ee89506e161b0a5ec859a0c327f3fe0a398b46d3941fc8dd35e"
+		digest: "sha256:0a3221a7075fd88f029bfb132c1bf863f70cc8b2c2302535b983b6b47eca52c2"
 		// -- Kubernetes pull policy.
 		pullPolicy: "IfNotPresent"
 	}
@@ -118,7 +118,7 @@ values: {
 			// -- PostgreSQL image repository.
 			repository: "docker.io/library/postgres"
 			// -- PostgreSQL image tag.
-			tag: "18.6-trixie"
+			tag: "18.7-trixie"
 			// -- Optional immutable manifest digest.
 			digest: ""
 			// -- Kubernetes pull policy.
@@ -487,9 +487,9 @@ values: {
 			// -- Official BusyBox image used to wait for state services.
 			repository: "docker.io/library/busybox"
 			// -- Pinned multi-platform BusyBox tag.
-			tag: "1.37.0"
+			tag: "1.38.0"
 			// -- Pinned multi-platform BusyBox digest.
-			digest: "sha256:bdf57e528e45e4433820e045b29b4597825a1c9e38353532d90a01445013f82e"
+			digest: "sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5"
 			// -- Pull policy for the dependency wait image.
 			pullPolicy: "IfNotPresent"
 		}
