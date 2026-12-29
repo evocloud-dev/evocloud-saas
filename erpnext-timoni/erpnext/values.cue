@@ -10,7 +10,7 @@ values: {
 
 	image: {
 		repository: "frappe/erpnext"
-		tag:        "v16.52.1"
+		tag:        "v16.64.1"
 		pullPolicy: "IfNotPresent"
 	}
 
@@ -575,7 +575,7 @@ values: {
 
 		image: {
 			repository: "mariadb"
-			tag:        "12.3.3"
+			tag:        "12.3.4"
 			pullPolicy: "IfNotPresent"
 		}
 		rootPassword: "changeit"
@@ -627,7 +627,7 @@ values: {
 		enabled: false
 		image: {
 			repository: "ghcr.io/dragonflydb/dragonfly"
-			tag:        "v2.0.2"
+			tag:        "v2.2.1"
 		}
 		args: ["--proactor_threads=1"]
 	}
@@ -636,7 +636,7 @@ values: {
 		storage: enabled: true
 		image: {
 			repository: "ghcr.io/dragonflydb/dragonfly"
-			tag:        "v2.0.2"
+			tag:        "v2.2.1"
 		}
 		args: ["--proactor_threads=1"]
 	}
@@ -712,7 +712,7 @@ values: {
 
 		image: {
 			repository: "valkey/valkey"
-			tag:        "9.0.6"
+			tag:        "9.2.2"
 		}
 		resources: {
 			requests: {
@@ -744,7 +744,7 @@ values: {
 
 		image: {
 			repository: "valkey/valkey"
-			tag:        "9.0.6"
+			tag:        "9.2.2"
 		}
 		resources: {
 			requests: {
