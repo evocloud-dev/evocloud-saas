@@ -10,7 +10,7 @@ values: {
 	}
 	image: {
 		repository: "docker.io/hoppscotch/hoppscotch"
-		tag:        "2026.10.1"
+		tag:        "2026.11.1"
 		pullPolicy: "IfNotPresent"
 	}
 }

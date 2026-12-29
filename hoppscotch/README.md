@@ -4,11 +4,11 @@
 [Hoppscotch](https://hoppscotch.io/) is a lightweight, open-source API development ecosystem. Built from the ground up as a fast, privacy-first alternative to tools like Postman and Insomnia, it enables developers and teams to create, test, and document REST, GraphQL, and WebSocket APIs directly from the browser or desktop application.
 
 ## Application Information
-- **Version:** 2026.10.1
+- **Version:** 2026.11.1
 - **Upstream Project:** [https://github.com/hoppscotch/hoppscotch](https://github.com/hoppscotch/hoppscotch)
 - **Container Base:**
-  - Hoppscotch: [docker.io/hoppscotch/hoppscotch](https://hub.docker.com/r/hoppscotch/hoppscotch) (`docker.io/hoppscotch/hoppscotch:2026.10.1`)
-  - PostgreSQL Database: [docker.io/library/postgres](https://hub.docker.com/_/postgres) (`docker.io/library/postgres:18.6-trixie`)
+  - Hoppscotch: [docker.io/hoppscotch/hoppscotch](https://hub.docker.com/r/hoppscotch/hoppscotch) (`docker.io/hoppscotch/hoppscotch:2026.11.1`)
+  - PostgreSQL Database: [docker.io/library/postgres](https://hub.docker.com/_/postgres) (`docker.io/library/postgres:18.7-trixie`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
 ## Components
@@ -28,6 +28,12 @@
 - Gateway API CRDs (`gateway.networking.k8s.io/v1`) and a configured Gateway (e.g. Envoy Gateway) if HTTPRoute routing is enabled
 
 ## Install
+
+> [!NOTE]
+> **Accessing Hoppscotch (Multiport vs. Subpath Mode):** By default, `enableSubpathBasedAccess` is `false`, so Hoppscotch runs in **multiport mode** (`3000` web app, `3100` admin dashboard, `3170` backend API) and ignores `HOPP_AIO_ALTERNATE_PORT` (`8081`).
+> - To access locally in default multiport mode, port-forward the Deployment directly:
+>   `kubectl port-forward deploy/<instance>-hoppscotch 3000:3000 3100:3100 3170:3170 -n <namespace>`
+> - To route all traffic through the Kubernetes Service (`<instance>-hoppscotch:80` → container port `8081`) or Gateway API `HTTPRoute`, set `enableSubpathBasedAccess: true`.
 
 To create an instance using default values:
 
@@ -82,7 +88,7 @@ timoni -n default delete hoppscotch
 | `fullnameOverride` | string | `""` | Override the full release name used in resource naming |
 | `commonLabels` | map | `{}` | Labels added to every resource created by this module |
 | `image.repository` | string | `"docker.io/hoppscotch/hoppscotch"` | Hoppscotch container image repository |
-| `image.tag` | string | `"2026.10.1"` | Pinned container image tag |
+| `image.tag` | string | `"2026.11.1"` | Pinned container image tag |
 | `image.pullPolicy` | string | `"IfNotPresent"` | Kubernetes image pull policy |
 | `imagePullSecrets` | list | `[]` | Secrets for authenticating against private container registries |
 | `baseUrl` | string | `"http://localhost:3000"` | Public web client application URL |
@@ -103,7 +109,7 @@ timoni -n default delete hoppscotch
 | `resources` | object | `{requests: {cpu: "200m", memory: "256Mi"}, limits: {cpu: "1000m", memory: "512Mi"}}` | Resource requests and limits for Hoppscotch |
 | `postgresql.enabled` | bool | `true` | Deploy internal PostgreSQL StatefulSet |
 | `postgresql.image.repository` | string | `"docker.io/library/postgres"` | PostgreSQL container image repository |
-| `postgresql.image.tag` | string | `"18.6-trixie"` | PostgreSQL container image tag |
+| `postgresql.image.tag` | string | `"18.7-trixie"` | PostgreSQL container image tag |
 | `postgresql.auth.database` | string | `"hoppscotch"` | Database name for Hoppscotch data |
 | `postgresql.auth.username` | string | `"hoppscotch"` | PostgreSQL username |
 | `postgresql.standalone.persistence.size` | string | `"10Gi"` | Persistent volume size for PostgreSQL storage |
@@ -136,6 +142,10 @@ values: {
 - [Timoni Documentation](https://timoni.sh)
 
 ## Changelog
+
+### 0.1.4 - 2026-12-29
+- **Changed:** Upgraded Hoppscotch container image from `2026.10.1` to `2026.11.1` (`docker.io/hoppscotch/hoppscotch:2026.11.1`).
+- **Changed:** Upgraded PostgreSQL container image from `18.6-trixie` to `18.7-trixie` (`docker.io/library/postgres:18.7-trixie`).
 
 ### 0.1.3 - 2026-11-13
 - **Changed:** Upgraded Hoppscotch container image from `2026.9.0` to `2026.10.1` (`docker.io/hoppscotch/hoppscotch:2026.10.1`).
