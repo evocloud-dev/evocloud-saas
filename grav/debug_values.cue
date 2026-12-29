@@ -8,8 +8,8 @@ values: {
 	image: {
 		repository: "ghcr.io/linuxserver/grav"
 		pullPolicy: "IfNotPresent"
-		tag:        "2.2.29"
-		digest:     "sha256:53495858dd2adc50add38e05972c58fca32034da0f0d7c50351ac1f09ee0e6b5"
+		tag:        "2.2.48"
+		digest:     "sha256:73945719cbe4d18ff7268982c68ab757e33227d610468cccb60277d64525d9a0"
 	}
 	service: {
 		main: {
