@@ -5,11 +5,11 @@
 [farmOS](https://farmos.org/) is a web-based application for farm management, planning, and record keeping. It is developed by a community of volunteers and aims to provide a standard platform for farmers, developers, and researchers to build upon.
 
 ## Application Information
-- **Version:** `latest` (Chart `10.0.1`)
+- **Version:** `4.1.1` (Chart `10.0.1`)
 - **Official Website:** [https://farmos.org/](https://farmos.org/)
 - **Upstream Project:** [https://github.com/farmOS/farmOS](https://github.com/farmOS/farmOS)
 - **Container Base:**
-  - farmOS Application: [docker.io/farmos/farmos](https://hub.docker.com/r/farmos/farmos) (`docker.io/farmos/farmos:latest@sha256:0ead55792d93aaf9dc69d0e53e171a70163e4443d62df3bb7fb695c9487e3bc3`)
+  - farmOS Application: [docker.io/farmos/farmos](https://hub.docker.com/r/farmos/farmos) (`docker.io/farmos/farmos:4.1.1@sha256:98b50b7194f21262442e7ac39a945e93361cb3853168ee405a999e4c3698b1fc`)
   - PostgreSQL Database: [docker.io/library/postgres](https://hub.docker.com/_/postgres) (`docker.io/library/postgres:16-alpine`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
@@ -126,7 +126,7 @@ timoni -n default delete farmos
 | `metadata.labels` | `object` | `{}` | Additional labels applied to all module resources |
 | `metadata.annotations` | `object` | `{}` | Annotations applied to all module resources |
 | `image.repository` | `string` | `"docker.io/farmos/farmos"` | Container image repository |
-| `image.tag` | `string` | `"latest@sha256:0ead55792d93aaf9dc69d0e53e171a70163e4443d62df3bb7fb695c9487e3bc3"` | Container image release tag and digest |
+| `image.tag` | `string` | `"4.1.1@sha256:98b50b7194f21262442e7ac39a945e93361cb3853168ee405a999e4c3698b1fc"` | Container image release tag and digest |
 | `image.digest` | `string` | `""` | Container image SHA256 digest |
 | `image.pullPolicy` | `string` | `"IfNotPresent"` | Kubernetes image pull policy |
 | `imagePullSecrets` | `list` | `[]` | Registry credentials for private mirrors |
@@ -190,6 +190,11 @@ timoni -n default delete farmos
 - [farmOS GitHub Repository](https://github.com/farmOS/farmOS)
 - [farmOS Docker Hub](https://hub.docker.com/r/farmos/farmos)
 - [Timoni Documentation](https://timoni.sh)
+
+## Changelog
+
+### 0.1.1 - 2026-12-29
+- **Changed:** Pinned farmOS container image from `latest` to `4.1.1` (`docker.io/farmos/farmos:4.1.1@sha256:98b50b7194f21262442e7ac39a945e93361cb3853168ee405a999e4c3698b1fc`).
 
 ## Kubesec Scan Scores
 
