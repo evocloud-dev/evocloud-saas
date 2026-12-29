@@ -206,7 +206,7 @@ import (
 
 		jobs:           #WorkerConfig
 		screenshots:    #WorkerConfig
-		executions:     #WorkerConfig
+		executions:     #WorkerConfig & {enabled: *false | bool}
 		notifications:  #WorkerConfig
 		webhooks:       #WorkerConfig
 		deletes:        #WorkerConfig
@@ -214,7 +214,7 @@ import (
 		builds:         #WorkerConfig
 		certificates:   #WorkerConfig
 		functions:      #WorkerConfig
-		mails:          #WorkerConfig
+		mails:          #WorkerConfig & {enabled: *false | bool}
 		messaging:      #WorkerConfig
 		migrations:     #WorkerConfig
 		statsResources: #WorkerConfig
