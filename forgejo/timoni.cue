@@ -5,8 +5,13 @@
 package main
 
 import (
-	templates "timoni.sh/forgejo/templates"
+	templates "timoni.sh/evo-forgejo/templates"
 )
+
+module: {
+	name:    "forgejo"
+	version: "0.1.1"
+}
 
 // Define the schema for the user-supplied values.
 // At runtime, Timoni injects the supplied values

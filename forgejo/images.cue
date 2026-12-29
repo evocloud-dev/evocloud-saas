@@ -5,7 +5,7 @@ values: {
 	image: {
 		registry:   *"code.forgejo.org" | string
 		repository: *"forgejo/forgejo" | string
-		tag:        *"15.0.12" | string
+		tag:        *"17.0.5" | string
 		digest:     *"" | string
 		rootless:   *true | bool
 	}

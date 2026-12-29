@@ -8,13 +8,13 @@
 > `kubectl get secret <instance>-admin -n <namespace> -o jsonpath='{.data.password}' | base64 -d; echo`
 
 ## Application Information
-- **Version:** 17.0.2
+- **Version:** 17.0.5
 - **Upstream Project:** [https://codeberg.org/forgejo/forgejo](https://codeberg.org/forgejo/forgejo)
-- **Container Base:** [code.forgejo.org/forgejo/forgejo](https://code.forgejo.org/forgejo/-/packages/container/forgejo/versions) (`code.forgejo.org/forgejo/forgejo:17.0.2-rootless`)
+- **Container Base:** [code.forgejo.org/forgejo/forgejo](https://code.forgejo.org/forgejo/-/packages/container/forgejo/versions) (`code.forgejo.org/forgejo/forgejo:17.0.5-rootless`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
 ## Components
-- **Forgejo Workload (`deploy`):** Primary Deployment running `code.forgejo.org/forgejo/forgejo:17.0.2-rootless` on HTTP port `3000` and SSH port `2222`, with init containers (`init-directories`, `init-app-ini`, optional `configure-gpg` / `configure-ssh-signing`, `configure-gitea`) for directory setup, `app.ini` generation, database migrations, admin/LDAP/OAuth provisioning, and HTTP/TCP health probes.
+- **Forgejo Workload (`deploy`):** Primary Deployment running `code.forgejo.org/forgejo/forgejo:17.0.5-rootless` on HTTP port `3000` and SSH port `2222`, with init containers (`init-directories`, `init-app-ini`, optional `configure-gpg` / `configure-ssh-signing`, `configure-gitea`) for directory setup, `app.ini` generation, database migrations, admin/LDAP/OAuth provisioning, and HTTP/TCP health probes.
 - **HTTP & SSH Services (`httpSvc`, `sshSvc`):** ClusterIP Services exposing web/API traffic (`<instance>-http`, port `3000`) and Git-over-SSH traffic (`<instance>-ssh`, port `22` → `2222`).
 - **Configuration & Init Secrets (`inlineConfigSecret`, `configSecret`, `initSecret`):** Manages rendered `app.ini` sections (`<instance>-inline-config`), `config_environment.sh` (`<instance>`), and initialization/provisioning scripts (`<instance>-init`).
 - **Admin & Signing Secrets (`adminSecret`, `gpgSecret`, `sshSigningSecret`):** Stores admin user credentials (`<instance>-admin`) and optional GPG or SSH commit-signing private keys (mutually exclusive when `signing.enabled: true`).
@@ -117,7 +117,7 @@ timoni -n default delete forgejo
 | `strategy.rollingUpdate.maxUnavailable` | string/int | `0` | Max unavailable when `strategy.type` is `RollingUpdate` |
 | `image.registry` | string | `"code.forgejo.org"` | Forgejo container image registry |
 | `image.repository` | string | `"forgejo/forgejo"` | Forgejo container image repository |
-| `image.tag` | string | `"17.0.2"` | Forgejo container image tag |
+| `image.tag` | string | `"17.0.5"` | Forgejo container image tag |
 | `image.digest` | string | `""` | Optional immutable image digest (`sha256:...`) |
 | `image.pullPolicy` | string | `"IfNotPresent"` | Kubernetes image pull policy |
 | `image.rootless` | bool | `true` | Append `-rootless` tag suffix and apply rootless defaults |
@@ -294,6 +294,11 @@ values: {
 - [Forgejo Documentation](https://forgejo.org/docs/latest/)
 - [Forgejo Config Cheat Sheet](https://forgejo.org/docs/latest/admin/config-cheat-sheet/)
 - [Timoni Documentation](https://timoni.sh)
+
+## Changelog
+
+### 0.1.1 - 2026-12-29
+- Updated Forgejo image (`code.forgejo.org/forgejo/forgejo`) to `17.0.5` (`17.0.5-rootless`).
 
 ## Kubesec Scan Scores
 
