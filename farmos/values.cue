@@ -10,7 +10,7 @@ values: {
 	image: {
 		pullPolicy: "IfNotPresent"
 		repository: "docker.io/farmos/farmos"
-		tag:        "latest@sha256:0ead55792d93aaf9dc69d0e53e171a70163e4443d62df3bb7fb695c9487e3bc3"
+		tag:        "4.1.1@sha256:98b50b7194f21262442e7ac39a945e93361cb3853168ee405a999e4c3698b1fc"
 	}
 	persistence: {
 		sitesdirectory: {
