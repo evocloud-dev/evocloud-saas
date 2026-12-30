@@ -16,7 +16,7 @@ values: {
 
 	image: {
 		repository: "docker.io/hoppscotch/hoppscotch"
-		tag:        "2026.10.1"
+		tag:        "2026.11.1"
 		pullPolicy: "IfNotPresent"
 	}
 
@@ -53,7 +53,7 @@ values: {
 		enabled: true
 		image: {
 			repository: "docker.io/library/postgres"
-			tag:        "18.6-trixie" 
+			tag:        "18.7-trixie" 
 			pullPolicy: "IfNotPresent"
 		}
 		auth: {
@@ -96,7 +96,7 @@ values: {
 		requireExistingResources: true
 		image: {
 			repository: "docker.io/library/postgres"
-			tag:        "18.6-trixie"
+			tag:        "18.7-trixie"
 			pullPolicy: "IfNotPresent"
 		}
 		backoffLimit:          6
