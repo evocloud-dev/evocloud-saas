@@ -58,7 +58,7 @@ import (
 	app: {
 		image: #Image & {
 			repository: *"invoiceninja/invoiceninja-debian" | string
-			tag:        *"latest" | string
+			tag:        *"5.14.3" | string
 			pullPolicy: *"IfNotPresent" | "Always" | "Never"
 		}
 		busyboxTag:   *"1.36" | string
