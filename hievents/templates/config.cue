@@ -253,7 +253,7 @@ import (
 	webProxy: {
 		enabled:      *true | bool
 		replicaCount: *1 | int
-		image: {registry: *"docker.io" | string, repository: *"nginx" | string, tag: *"1.30-alpine" | string, digest: *"" | string, pullPolicy: *"IfNotPresent" | string}
+		image: {registry: *"docker.io" | string, repository: *"nginx" | string, tag: *"1.31-alpine" | string, digest: *"" | string, pullPolicy: *"IfNotPresent" | string}
 		service: {type: *"ClusterIP" | string, port: *80 | int, targetPort: *8080 | int}
 		probes: {
 			startup:   {periodSeconds: *5 | int, timeoutSeconds: *3 | int, failureThreshold: *12 | int}
