@@ -11,7 +11,7 @@ values: {
 	image: {
 		pullPolicy: "IfNotPresent"
 		repository: "docker.io/sonatype/nexus3"
-		tag:        "3.98.1@sha256:91a9af44af777c353db11a5ee73850c7eb24b03c997ff4cc62a3500ad38a1332"
+		tag:        "3.99.3@sha256:1871e2473d5aca137eb094c2507c159f40730d44f0fcf8f6948f34c3235785b7"
 	}
 	persistence: {
 		data: {
@@ -54,7 +54,7 @@ values: {
 	// -- Gateway API HTTPRoute exposure to an existing Gateway.
 	gatewayAPI: {
 		// -- Enable this capability.
-		enabled: true
+		enabled: false
 		// -- GatewayClass name.
 		gatewayClassName: ""
 		// -- Route definitions with parentRefs, hostnames, rules, labels and annotations.

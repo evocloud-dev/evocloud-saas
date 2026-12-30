@@ -8,7 +8,7 @@ values: {
 	image: {
 		pullPolicy: "IfNotPresent"
 		repository: "docker.io/sonatype/nexus3"
-		tag:        "3.97.3@sha256:4b9a0efb605808c15927c751107b3f3308ae306c4b22715c96bf9bbabbb0e736"
+		tag:        "3.99.3@sha256:1871e2473d5aca137eb094c2507c159f40730d44f0fcf8f6948f34c3235785b7"
 		digest:     ""
 	}
 	persistence: {

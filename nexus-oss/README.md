@@ -4,13 +4,13 @@
 [Sonatype Nexus OSS](https://www.sonatype.com/products/sonatype-nexus-repository) is an open-source artifact repository manager that organizes, stores, and distributes software components and build dependencies across major package ecosystems (Docker, Maven, npm, PyPI, Helm, NuGet, and more). It helps DevOps and software engineering teams centralize binary management, accelerate builds, proxy public repositories, and maintain control over software supply chain artifacts.
 
 ## Application Information
-- **Version:** 3.97.3
+- **Version:** 3.99.3
 - **Upstream Project:** [https://github.com/sonatype/nexus-public](https://github.com/sonatype/nexus-public)
-- **Container Base:** [docker.io/sonatype/nexus3](https://hub.docker.com/r/sonatype/nexus3) (`docker.io/sonatype/nexus3:3.97.3@sha256:4b9a0efb605808c15927c751107b3f3308ae306c4b22715c96bf9bbabbb0e736`)
+- **Container Base:** [docker.io/sonatype/nexus3](https://hub.docker.com/r/sonatype/nexus3) (`docker.io/sonatype/nexus3:3.99.3@sha256:1871e2473d5aca137eb094c2507c159f40730d44f0fcf8f6948f34c3235785b7`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
 ## Components
-- **Nexus Repository Manager (`nexus-oss`):** Core Java application running `docker.io/sonatype/nexus3:3.97.3` on container port 8081, exposed via ClusterIP Service on port 10288.
+- **Nexus Repository Manager (`nexus-oss`):** Core Java application running `docker.io/sonatype/nexus3:3.99.3` on container port 8081, exposed via ClusterIP Service on port 10288.
 - **Gateway API HTTPRoute (`httproute`):** Native `gateway.networking.k8s.io/v1` HTTPRoute resource for modern ingress routing into the Nexus service.
 - **Persistent Storage (`nexus-oss-data`):** Dedicated PersistentVolumeClaim mounted at `/nexus-data` providing persistent storage (`100Gi`, ReadWriteOnce) for blob stores, components, repository configurations, and runtime state.
 - **Memory-backed Ephemeral Mounts:** High-performance emptyDir memory volumes mounted at `/dev/shm`, `/tmp`, `/var/logs`, `/var/run`, and `/shared` (`2400Mi` sizeLimit), enabling fully secure execution with `readOnlyRootFilesystem: true`.
@@ -69,7 +69,7 @@ timoni -n default delete nexus-oss
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `image.repository` | string | `"docker.io/sonatype/nexus3"` | Container image repository |
-| `image.tag` | string | `"3.97.3@sha256:4b9a0efb605808c15927c751107b3f3308ae306c4b22715c96bf9bbabbb0e736"` | Container image tag and digest |
+| `image.tag` | string | `"3.99.3@sha256:1871e2473d5aca137eb094c2507c159f40730d44f0fcf8f6948f34c3235785b7"` | Container image tag and digest |
 | `image.pullPolicy` | string | `"IfNotPresent"` | Container image pull policy |
 | `replicas` | int | `1` | Number of pod replicas |
 | `revisionHistoryLimit` | int | `3` | Number of revision history limits to retain |
@@ -138,6 +138,11 @@ values: {
 - [Official Nexus Public Repository](https://github.com/sonatype/nexus-public)
 - [Sonatype Nexus Documentation](https://help.sonatype.com/repomanager3)
 - [Timoni Documentation](https://timoni.sh)
+
+## Changelog
+
+### 0.1.1 - 2026-12-30
+- **Changed:** Upgraded Sonatype Nexus OSS container image to `3.99.3` (`docker.io/sonatype/nexus3:3.99.3@sha256:1871e2473d5aca137eb094c2507c159f40730d44f0fcf8f6948f34c3235785b7`).
 
 ## Kubesec Scan Scores
 
