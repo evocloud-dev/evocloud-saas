@@ -9,7 +9,7 @@ values: {
 	image: {
 		registry:   "code.forgejo.org"
 		repository: "forgejo/forgejo"
-		tag:        "15.0.12"
+		tag:        "17.0.5"
 		digest:     ""
 		rootless:   true
 	}

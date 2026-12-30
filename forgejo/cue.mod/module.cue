@@ -1,2 +1,2 @@
-module: "timoni.sh/forgejo"
+module: "timoni.sh/evo-forgejo"
 language: version: "v0.17.1"

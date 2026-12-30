@@ -59,7 +59,7 @@ values: {
 		repository: "forgejo/forgejo"
 		// Overrides the image tag whose default is the chart appVersion.
 		// https://code.forgejo.org/forgejo/forgejo/releases
-		tag:          "17.0.4"
+		tag:          "17.0.5"
 		digest:       ""
 		pullPolicy:   "IfNotPresent"
 		rootless:     true
@@ -183,7 +183,7 @@ values: {
 	// httpRoute.port: Target port for HTTPRoute. Must be a port number.
 	// httpRoute.terminate: Whether the Gateway listener terminates the TLS connection. This just affects the forgejo `ROOT_URL` configuration.
 	httpRoute: {
-		enabled:     true
+		enabled:     false
 		annotations: {}
 		parentRefs: [
 			{
