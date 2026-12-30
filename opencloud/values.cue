@@ -35,7 +35,7 @@ values: {
 		// -- Container image repository.
 		repository: "docker.io/opencloudeu/opencloud"
 		// -- Verified stable image tag.
-		tag: "9.1.1"
+		tag: "9.1.2"
 		// -- Kubernetes pull policy.
 		pullPolicy: "IfNotPresent"
 	}
@@ -249,7 +249,7 @@ values: {
 		tokenKey: "token"
 		image: {
 			repository: "docker.io/library/node"
-			tag:        "24.21.0-alpine3.23"
+			tag:        "26.15.1-alpine3.25"
 			pullPolicy: "IfNotPresent"
 		}
 		resources: {
