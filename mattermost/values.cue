@@ -10,7 +10,7 @@ values: {
 	image: {
 		repository: "docker.io/mattermost/mattermost-enterprise-edition"
 		tag:        "release-12.1"
-		digest:     "sha256:077cbadc3e361324f8e5481046711d4648a83fca5ac62d55d77b8259527f3afc"
+		digest:     "sha256:9eab4f5957e54d5547e1af419674217038a25629158e7a67a5a793eb617ae1fa"
 		pullPolicy: "IfNotPresent"
 	}
 	workload: {
@@ -23,7 +23,7 @@ values: {
 							MM_SQLSETTINGS_DRIVERNAME:  "postgres"
 							MM_BLEVESETTINGS_INDEXDIR:  "/mattermost/bleve-indexes"
 							MM_SERVICESETTINGS_SITEURL: "https://test.example.com"
-							MM_SQLSETTINGS_DATASOURCE:  "postgresql://mattermost:mattermost@mattermost-cnpg-main-rw:5432/mattermost"
+							MM_SQLSETTINGS_DATASOURCE:  ""
 						}
 					}
 				}

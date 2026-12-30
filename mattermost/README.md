@@ -81,7 +81,7 @@ timoni -n default delete mattermost
 |---|---|---|---|
 | `image.repository` | string | `docker.io/mattermost/mattermost-enterprise-edition` | Container image repository |
 | `image.tag` | string | `release-12.1` | Pinned container image tag |
-| `image.digest` | string | `""` | Container image digest |
+| `image.digest` | string | `sha256:9eab4f5957e54d5547e1af419674217038a25629158e7a67a5a793eb617ae1fa` | Container image digest |
 | `image.pullPolicy` | string | `IfNotPresent` | Container image pull policy |
 | `workload.main.podSpec.containers.main.env` | object | `{TIMEZONE: "UTC", TZ: "UTC", UMASK: "0022", S6_READ_ONLY_ROOT: "1", ...}` | Environment variables passed to Mattermost |
 | `service.main.ports.main.port` | int | `10239` | Kubernetes Service port |
@@ -150,6 +150,9 @@ values: {
 - [Timoni Documentation](https://timoni.sh)
 
 ## Changelog
+
+### 0.1.2 - 2026-12-30
+- **Changed:** Updated Mattermost Enterprise Edition container image digest for `release-12.1` (`docker.io/mattermost/mattermost-enterprise-edition:release-12.1@sha256:9eab4f5957e54d5547e1af419674217038a25629158e7a67a5a793eb617ae1fa`).
 
 ### 0.1.1 - 2026-10-27
 - **Changed:** Upgraded Mattermost Enterprise Edition container image from `release-12.0` to `release-12.1` (`docker.io/mattermost/mattermost-enterprise-edition:release-12.1`).

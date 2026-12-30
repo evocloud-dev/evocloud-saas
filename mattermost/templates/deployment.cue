@@ -208,9 +208,16 @@ import (
 						resources:       #config.resources
 						securityContext: #config.securityContext
 						env: [
-							for k, v in #config.workload.main.podSpec.containers.main.env {
+							for k, v in #config.workload.main.podSpec.containers.main.env if !(k == "MM_SQLSETTINGS_DATASOURCE" && v == "" && #config.cnpg.main.enabled) {
 								name:  k
 								value: v
+							},
+							if #config.cnpg.main.enabled && (#config.workload.main.podSpec.containers.main.env.MM_SQLSETTINGS_DATASOURCE == _|_ || #config.workload.main.podSpec.containers.main.env.MM_SQLSETTINGS_DATASOURCE == "") {
+								name: "MM_SQLSETTINGS_DATASOURCE"
+								valueFrom: secretKeyRef: {
+									name: "\(#config.metadata.name)-cnpg-main-urls"
+									key:  "std"
+								}
 							},
 						]
 					},
