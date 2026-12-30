@@ -5,11 +5,11 @@
 [LimeSurvey](https://www.limesurvey.org/) is the leading open-source online statistical survey web application. It enables users to develop, publish, and collect responses from online surveys without requiring software development experience. It supports rich question types, advanced survey branching logic, multi-language support, token-based respondent access management, and comprehensive data analytics and export.
 
 ## Application Information
-- **Version:** `7.7.0.1`
+- **Version:** `7.16.1`
 - **Official Website:** [https://www.limesurvey.org/](https://www.limesurvey.org/)
 - **Upstream Project:** [https://github.com/LimeSurvey/LimeSurvey](https://github.com/LimeSurvey/LimeSurvey)
 - **Container Base:**
-  - LimeSurvey Application: [docker.io/adamzammit/limesurvey](https://hub.docker.com/r/adamzammit/limesurvey) (`adamzammit/limesurvey:7.7.0.1`)
+  - LimeSurvey Application: [docker.io/adamzammit/limesurvey](https://hub.docker.com/r/adamzammit/limesurvey) (`adamzammit/limesurvey:7.16.1`)
   - MariaDB Database: [docker.io/bitnamilegacy/mariadb](https://hub.docker.com/r/bitnamilegacy/mariadb) (`docker.io/bitnamilegacy/mariadb:12.0.2-debian-12-r0`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
@@ -139,7 +139,7 @@ timoni -n default delete limesurvey
 | :--- | :--- | :--- | :--- |
 | `replicaCount` | `int` | `1` | Workload replica count |
 | `image.repository` | `string` | `"adamzammit/limesurvey"` | Container image repository |
-| `image.tag` | `string` | `"7.7.0.1"` | Container image release tag |
+| `image.tag` | `string` | `"7.16.1"` | Container image release tag |
 | `image.digest` | `string` | `""` | Container image SHA256 digest |
 | `image.pullPolicy` | `string` | `"IfNotPresent"` | Kubernetes image pull policy |
 | `imagePullSecrets` | `list` | `[]` | Registry credentials for private mirrors |
@@ -237,6 +237,11 @@ timoni -n default delete limesurvey
 - [LimeSurvey GitHub Repository](https://github.com/LimeSurvey/LimeSurvey)
 - [LimeSurvey Docker Hub](https://hub.docker.com/r/adamzammit/limesurvey)
 - [Timoni Documentation](https://timoni.sh)
+
+## Changelog
+
+### 0.1.1 - 2026-12-30
+- **Changed:** Upgraded LimeSurvey application container image from `7.7.0.1` to `7.16.1` (`adamzammit/limesurvey:7.16.1`).
 
 ## Kubesec Scan Scores
 

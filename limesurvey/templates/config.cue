@@ -23,7 +23,7 @@ import (
 	// The moduleVersion is set from the user-supplied module version.
 	// This field is used for the `app.kubernetes.io/version` label.
 	moduleVersion!: string
-	appVersion: *"7.7.0.1" | string
+	appVersion: *"7.16.1" | string
 
 	// The Kubernetes metadata common to all resources.
 	// The `metadata.name` and `metadata.namespace` fields are
@@ -48,7 +48,7 @@ import (
 	// The image allows setting the container image repository, tag, digest and pull policy.
 	image: timoniv1.#Image & {
 		repository: *"adamzammit/limesurvey" | string
-		tag:        *"7.7.0.1" | string
+		tag:        *"7.16.1" | string
 		digest:     *"" | string
 		pullPolicy: *"IfNotPresent" | "Always" | "Never"
 	}
