@@ -26,7 +26,7 @@ values: {
 			// -- JupyterHub Hub image repository.
 			repository: "quay.io/jupyterhub/k8s-hub"
 			// -- JupyterHub Hub image tag.
-			tag: "4.4.4"
+			tag: "4.5.0"
 			// -- JupyterHub Hub image pull policy.
 			pullPolicy: "IfNotPresent"
 		}
@@ -89,7 +89,7 @@ values: {
 			// -- configurable-http-proxy image repository.
 			repository: "docker.io/jupyterhub/configurable-http-proxy"
 			// -- configurable-http-proxy image tag.
-			tag: "5.3.0"
+			tag: "5.4.0"
 			// -- configurable-http-proxy image pull policy.
 			pullPolicy: "IfNotPresent"
 		}
@@ -144,7 +144,7 @@ values: {
 			// -- Single-user notebook image repository.
 			name: "quay.io/jupyter/base-notebook"
 			// -- Single-user notebook image tag.
-			tag: "2026-10-23"
+			tag: "2026-12-28"
 			// -- Single-user notebook image pull policy.
 			pullPolicy: "IfNotPresent"
 		}

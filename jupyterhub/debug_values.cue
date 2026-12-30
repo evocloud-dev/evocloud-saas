@@ -18,7 +18,7 @@ values: {
 		replicaCount: 1
 		image: {
 			repository: "quay.io/jupyterhub/k8s-hub"
-			tag:        "4.4.4"
+			tag:        "4.5.0"
 			digest:     ""
 		}
 		baseUrl: "/"
@@ -53,7 +53,7 @@ values: {
 	proxy: {
 		image: {
 			repository: "docker.io/jupyterhub/configurable-http-proxy"
-			tag:        "5.3.0"
+			tag:        "5.4.0"
 			digest:     ""
 		}
 		secretToken:            "41208fbba9f3e4ca1701e6b8c8d8b9e4a3c2d1e0f7b6a5c4d3e2f1a0b9c8d7e6"
@@ -85,7 +85,7 @@ values: {
 	singleuser: {
 		image: {
 			name:       "quay.io/jupyter/base-notebook"
-			tag:        "2026-10-23"
+			tag:        "2026-12-28"
 			pullPolicy: "IfNotPresent"
 		}
 		cpu: {
