@@ -200,7 +200,7 @@ import (
 
 	image: {
 		repository:  *"frappe/erpnext" | string
-		tag:         *"v16.52.1" | string
+		tag:         *"v16.64.1" | string
 		digest:      *"" | string
 		pullPolicy:  *"IfNotPresent" | string
 		reference:   *"\(repository):\(tag)" | string
@@ -557,7 +557,7 @@ import (
 		enabled: *false | bool
 		image: {
 			repository: *"mariadb" | string
-			tag:        *"12.3.3" | string
+			tag:        *"12.3.4" | string
 			digest?:    string
 			pullPolicy: *"IfNotPresent" | string
 		}
@@ -590,7 +590,7 @@ import (
 		enabled: *false | bool
 		image: {
 			repository: *"ghcr.io/dragonflydb/dragonfly" | string
-			tag:        *"v2.0.2" | string
+			tag:        *"v2.2.1" | string
 			pullPolicy: *"IfNotPresent" | string
 		}
 		args?: [...string]
@@ -604,7 +604,7 @@ import (
 		}
 		image: {
 			repository: *"ghcr.io/dragonflydb/dragonfly" | string
-			tag:        *"v2.0.2" | string
+			tag:        *"v2.2.1" | string
 			pullPolicy: *"IfNotPresent" | string
 		}
 		args?: [...string]
@@ -663,7 +663,7 @@ import (
 		enabled: *true | bool
 		image: {
 			repository: *"valkey/valkey" | string
-			tag:        *"9.0.6" | string
+			tag:        *"9.2.2" | string
 			digest?:    string
 		}
 		resources:          corev1.#ResourceRequirements
@@ -675,7 +675,7 @@ import (
 		enabled: *true | bool
 		image: {
 			repository: *"valkey/valkey" | string
-			tag:        *"9.0.6" | string
+			tag:        *"9.2.2" | string
 			digest?:    string
 		}
 		resources:          corev1.#ResourceRequirements
