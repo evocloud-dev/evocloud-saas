@@ -29,7 +29,7 @@ values: {
 		// -- Container image repository
 		repository: "docker.io/n8nio/n8n"
 		// -- Container image tag
-		tag: "2.46.0"
+		tag: "3.7.7"
 		// -- Image pull policy
 		pullPolicy: "IfNotPresent"
 		// -- Container image digest
@@ -87,7 +87,7 @@ values: {
 			// -- External task runner image repository
 			repository: "docker.io/n8nio/runners"
 			// -- External task runner image tag. Empty defaults to image.tag.
-			tag: "2.46.0"
+			tag: "3.7.7"
 			// -- External task runner image pull policy
 			pullPolicy: "IfNotPresent"
 			// -- External task runner image digest

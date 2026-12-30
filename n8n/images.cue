@@ -4,12 +4,12 @@ package main
 values: {
 	image: {
 		repository: *"docker.io/n8nio/n8n" | string
-		tag:        *"2.46.0" | string
+		tag:        *"3.7.7" | string
 		digest:     *"" | string
 	}
 	taskRunners: image: {
 		repository: *"docker.io/n8nio/runners" | string
-		tag:        *"2.46.0" | string
+		tag:        *"3.7.7" | string
 		digest:     *"" | string
 	}
 	postgresql: image: {
