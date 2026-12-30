@@ -88,16 +88,28 @@ import (
 							if #config.matomo.extraEnvFrom != _|_ {
 								envFrom: #config.matomo.extraEnvFrom
 							}
-							livenessProbe: {
-								httpGet: {
-									path: "/matomo.php"
-									port: "http"
+							if #config.livenessProbe.enabled {
+								livenessProbe: {
+									httpGet: {
+										path: #config.livenessProbe.path
+										port: "http"
+									}
+									initialDelaySeconds: #config.livenessProbe.initialDelaySeconds
+									periodSeconds:       #config.livenessProbe.periodSeconds
+									timeoutSeconds:      #config.livenessProbe.timeoutSeconds
+									failureThreshold:    #config.livenessProbe.failureThreshold
 								}
 							}
-							readinessProbe: {
-								httpGet: {
-									path: "/matomo.php"
-									port: "http"
+							if #config.readinessProbe.enabled {
+								readinessProbe: {
+									httpGet: {
+										path: #config.readinessProbe.path
+										port: "http"
+									}
+									initialDelaySeconds: #config.readinessProbe.initialDelaySeconds
+									periodSeconds:       #config.readinessProbe.periodSeconds
+									timeoutSeconds:      #config.readinessProbe.timeoutSeconds
+									failureThreshold:    #config.readinessProbe.failureThreshold
 								}
 							}
 							if #config.startupProbe.enabled {

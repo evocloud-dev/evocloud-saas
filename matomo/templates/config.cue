@@ -41,7 +41,7 @@ import (
 	// The image allows setting the container image repository, tag, digest and pull policy.
 	image: {
 		repository:   *"docker.io/library/matomo" | string
-		tag:        *"5.14.2-apache" | string
+		tag:        *"6.0.1-apache" | string
 		pullPolicy: *"IfNotPresent" | string
 		reference:   "\(repository):\(tag)" // combined image reference
 	}
@@ -296,7 +296,7 @@ import (
 	// Probes
 	startupProbe: {
 		enabled:             *true | bool
-		path:                *"/matomo.php" | string
+		path:                *"/" | string
 		initialDelaySeconds: *20 | int
 		periodSeconds:       *10 | int
 		timeoutSeconds:      *5 | int
@@ -304,7 +304,7 @@ import (
 	}
 	livenessProbe: {
 		enabled:             *true | bool
-		path:                *"/matomo.php" | string
+		path:                *"/" | string
 		initialDelaySeconds: *0 | int
 		periodSeconds:       *20 | int
 		timeoutSeconds:      *5 | int
@@ -312,7 +312,7 @@ import (
 	}
 	readinessProbe: {
 		enabled:             *true | bool
-		path:                *"/matomo.php" | string
+		path:                *"/" | string
 		initialDelaySeconds: *0 | int
 		periodSeconds:       *10 | int
 		timeoutSeconds:      *5 | int

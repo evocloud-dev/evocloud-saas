@@ -16,7 +16,7 @@ values: {
     replicaCount:      1
     image: {
         repository: "docker.io/library/matomo"
-        tag: "5.14.2-apache"
+        tag: "6.0.1-apache"
         pullPolicy: "IfNotPresent"
     }
     imagePullSecrets: []
@@ -217,7 +217,7 @@ values: {
 
     startupProbe: {
         enabled: true
-        path: "/matomo.php"
+        path: "/"
         initialDelaySeconds: 20
         periodSeconds: 10
         timeoutSeconds: 5
@@ -225,7 +225,7 @@ values: {
     }
     livenessProbe: {
         enabled: true
-        path: "/matomo.php"
+        path: "/"
         initialDelaySeconds: 0
         periodSeconds: 20
         timeoutSeconds: 5
@@ -233,7 +233,7 @@ values: {
     }
     readinessProbe: {
         enabled: true
-        path: "/matomo.php"
+        path: "/"
         initialDelaySeconds: 0
         periodSeconds: 10
         timeoutSeconds: 5
