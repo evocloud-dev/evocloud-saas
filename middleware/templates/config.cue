@@ -105,7 +105,7 @@ import (
 
 	#_defaultPgImage: timoniv1.#Image & {
 		repository: *"docker.io/library/postgres" | string
-		tag:        *"18.6-trixie" | string
+		tag:        *"18.7-trixie" | string
 		digest:     *"" | string
 	}
 

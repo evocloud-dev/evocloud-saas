@@ -9,7 +9,7 @@
 - **Upstream Project:** [https://github.com/middlewarehq/middleware](https://github.com/middlewarehq/middleware)
 - **Container Base:**
   - Middleware Core Application: [docker.io/middlewareeng/middleware](https://hub.docker.com/r/middlewareeng/middleware) (`docker.io/middlewareeng/middleware:0.3.1`)
-  - PostgreSQL Database: [docker.io/library/postgres](https://hub.docker.com/_/postgres) (`docker.io/library/postgres:18.6-trixie`)
+  - PostgreSQL Database: [docker.io/library/postgres](https://hub.docker.com/_/postgres) (`docker.io/library/postgres:18.7-trixie`)
   - Redis In-Memory Datastore: [docker.io/library/redis](https://hub.docker.com/_/redis) (`docker.io/library/redis:8.10.1`)
   - Wait Init Helper: [docker.io/library/busybox](https://hub.docker.com/_/busybox) (`docker.io/library/busybox:1.37`)
   - Test Suite Runner: [docker.io/curlimages/curl](https://hub.docker.com/r/curlimages/curl) (`docker.io/curlimages/curl:8.21.0`)
@@ -17,7 +17,7 @@
 
 ## Components
 - **Middleware Server (`middleware`):** Primary application workload (`Deployment/middleware`) running `docker.io/middlewareeng/middleware:0.3.1` exposing the Next.js frontend (port 3333), analytics API (port 9696), and sync server (port 9697). Includes a `wait-for-postgresql` init container for database readiness verification.
-- **PostgreSQL Database (`middleware-postgresql`):** Bundled relational database (`StatefulSet/middleware-postgresql`) running PostgreSQL 18.6-trixie with persistent volume storage (`8Gi`), automated schema creation, health probes, and database user initialization.
+- **PostgreSQL Database (`middleware-postgresql`):** Bundled relational database (`StatefulSet/middleware-postgresql`) running PostgreSQL 18.7-trixie with persistent volume storage (`8Gi`), automated schema creation, health probes, and database user initialization.
 - **Redis Datastore (`middleware-redis`):** Bundled standalone caching and background-job queue datastore (`StatefulSet/middleware-redis`) running Redis 8.10.1 with persistent volume storage (`8Gi`), password authentication, and custom configuration.
 - **Middleware Services (`middleware`, `middleware-postgresql`, `middleware-postgresql-primary-headless`, `middleware-redis`, `middleware-redis-headless`):** Internal ClusterIP and Headless services exposing the frontend web UI (port 80), database endpoints (port 5432), and Redis endpoints (port 6379).
 - **Persistent Storage:** PersistentVolumeClaims providing dedicated storage for application encryption keys (`/app/keys`, default `1Gi`), PostgreSQL database files (`8Gi`), and Redis data (`8Gi`).
@@ -189,6 +189,11 @@ values: {
 - [Official Middleware Repository](https://github.com/middlewarehq/middleware)
 - [Middleware Documentation](https://docs.middlewarehq.com/)
 - [Timoni Documentation](https://timoni.sh)
+
+## Changelog
+
+### 0.1.1 - 2026-12-30
+- **Changed:** Upgraded PostgreSQL container image from `18.6-trixie` to `18.7-trixie` (`docker.io/library/postgres:18.7-trixie`).
 
 ## Kubesec Scan Scores
 
