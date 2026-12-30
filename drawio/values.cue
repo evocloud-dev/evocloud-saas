@@ -10,7 +10,7 @@ package main
 values: {
 	image: {
 		repository: "docker.io/jgraph/drawio"
-		tag:        "32.6.1@sha256:3d0a5a5ffb4f76abcecd9d17ae1373e3eefd0db07b657c545637dc9c6a7412e1"
+		tag:        "33.0.9@sha256:cd0eb69925067802fb74735e7730a6d5044f5d6c0405901061981c8617d51626"
 		pullPolicy: "IfNotPresent"
 	}
 	securityContext: {
