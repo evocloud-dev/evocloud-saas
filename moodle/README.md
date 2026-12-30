@@ -11,7 +11,7 @@
   - Moodle PHP/Apache Application: [docker.io/moodlehq/moodle-php-apache](https://hub.docker.com/r/moodlehq/moodle-php-apache) (`docker.io/moodlehq/moodle-php-apache:8.4-bookworm@sha256:922af51668352004b4255cdc1f726a63f0cee7c1354eaf66dd8d5f2c7cc379b5`)
   - MariaDB Database: [docker.io/library/mariadb](https://hub.docker.com/_/mariadb) (`docker.io/library/mariadb:11.8`)
   - MySQL Database: [docker.io/library/mysql](https://hub.docker.com/_/mysql) (`docker.io/library/mysql:8.4`)
-  - PostgreSQL Database: [docker.io/library/postgres](https://hub.docker.com/_/postgres) (`docker.io/library/postgres:18.6-trixie`)
+  - PostgreSQL Database: [docker.io/library/postgres](https://hub.docker.com/_/postgres) (`docker.io/library/postgres:18.7-trixie`)
   - Redis: [docker.io/library/redis](https://hub.docker.com/_/redis) (`docker.io/library/redis:8.10.1`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
@@ -19,7 +19,7 @@
 - **Moodle Application Server (`moodle`):** Primary application workload (`Deployment/moodle`) running `docker.io/moodlehq/moodle-php-apache:8.4-bookworm` with Apache prefork, PHP 8.4 runtime, read-only immutable root filesystem, and background cron / adhoc workers. Includes automated `prepare-code` and `install-database` init containers for code integrity and database bootstrapping.
 - **MariaDB Database (`moodle-mariadb`):** Bundled relational database (`StatefulSet/moodle-mariadb`) powered by MariaDB 11.8 with persistent volume storage (`8Gi`), automated database initialization, and credential management.
 - **MySQL Database (`moodle-mysql`):** Bundled relational database (`StatefulSet/moodle-mysql`) powered by MySQL 8.4 LTS with persistent volume storage (`8Gi`), automated database initialization, and credential management.
-- **PostgreSQL Database (`moodle-postgresql`):** Bundled relational database (`StatefulSet/moodle-postgresql`) powered by PostgreSQL 18.6 with persistent volume storage (`8Gi`), automated schema creation, and database user initialization.
+- **PostgreSQL Database (`moodle-postgresql`):** Bundled relational database (`StatefulSet/moodle-postgresql`) powered by PostgreSQL 18.7 with persistent volume storage (`8Gi`), automated schema creation, and database user initialization.
 - **Redis Session Cache (`moodle-redis`):** Bundled standalone Redis cache (`StatefulSet/moodle-redis`) powered by Redis 8.10.1 with persistent volume storage (`8Gi`) for centralized session handling and caching across replicas.
 - **Maintenance Worker (`moodle-maint-...`):** Optional operator-controlled Job (`Job/moodle-maint-<runId>`) to run database upgrades, environment checks, and cache purging during maintenance windows.
 - **Moodle Services (`moodle`, `moodle-mariadb`, `moodle-mariadb-headless`, `moodle-mysql`, `moodle-mysql-headless`, `moodle-postgresql`, `moodle-postgresql-headless`, `moodle-redis-client`, `moodle-redis-headless`):** Internal ClusterIP and Headless services exposing the web application (port 80), database services (ports 3306 / 5432), and Redis session store (port 6379).
@@ -173,6 +173,11 @@ values: {
 - [Official Moodle Repository](https://github.com/moodle/moodle)
 - [Moodle Documentation](https://docs.moodle.org/)
 - [Timoni Documentation](https://timoni.sh)
+
+## Changelog
+
+### 0.1.1 - 2026-12-30
+- **Changed:** Upgraded PostgreSQL container image from `18.6-trixie` to `18.7-trixie` (`docker.io/library/postgres:18.7-trixie`).
 
 ## Kubesec Scan Scores
 
