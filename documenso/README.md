@@ -5,14 +5,14 @@
 [Documenso](https://documenso.com/) is an open-source, modern document signing platform designed as an alternative to proprietary e-signature tools. Built with Next.js, Prisma, and TypeScript, Documenso provides complete control over document lifecycle workflows, cryptographic signing, tamper-evident audit trails, and customizable signing fields. It supports asynchronous background processing through BullMQ and Redis, scalable document storage via S3 or PostgreSQL, and seamless integration with PKCS#12 signing certificates.
 
 ## Application Information
-- **Version:** `2.22.0`
+- **Version:** `2.23.1`
 - **Official Website:** [https://documenso.com/](https://documenso.com/)
 - **Upstream Project:** [https://github.com/documenso/documenso](https://github.com/documenso/documenso)
 - **Container Base:**
-  - Documenso Application: [ghcr.io/documenso/documenso](https://github.com/documenso/documenso/pkgs/container/documenso) (`ghcr.io/documenso/documenso:v2.22.0@sha256:f9976d2142d34ee89506e161b0a5ec859a0c327f3fe0a398b46d3941fc8dd35e`)
-  - Database Backend (PostgreSQL): [docker.io/library/postgres](https://hub.docker.com/_/postgres) (`postgres:18.6-trixie`)
+  - Documenso Application: [ghcr.io/documenso/documenso](https://github.com/documenso/documenso/pkgs/container/documenso) (`ghcr.io/documenso/documenso:v2.23.1@sha256:0a3221a7075fd88f029bfb132c1bf863f70cc8b2c2302535b983b6b47eca52c2`)
+  - Database Backend (PostgreSQL): [docker.io/library/postgres](https://hub.docker.com/_/postgres) (`postgres:18.7-trixie`)
   - Cache / Queue Backend (Redis/Valkey): [docker.io/valkey/valkey](https://hub.docker.com/r/valkey/valkey) (`valkey:9.2`)
-  - Dependency Wait Container (BusyBox): [docker.io/library/busybox](https://hub.docker.com/_/busybox) (`busybox:1.37.0@sha256:bdf57e528e45e4433820e045b29b4597825a1c9e38353532d90a01445013f82e`)
+  - Dependency Wait Container (BusyBox): [docker.io/library/busybox](https://hub.docker.com/_/busybox) (`busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
 ## Components
@@ -26,7 +26,7 @@
 - **ServiceAccount (`documenso`):** Dedicated unprivileged Kubernetes ServiceAccount with `automountServiceAccountToken: false`.
 - **PodDisruptionBudget (`documenso`):** Availability protection ensuring at least `1` replica remains online during voluntary disruptions.
 - **HorizontalPodAutoscaler (`documenso`):** Optional autoscaling mechanism scaling replicas based on target CPU utilization (requires BullMQ and S3 object storage).
-- **Bundled PostgreSQL (`documenso-postgresql`):** Bundled standalone PostgreSQL StatefulSet (`postgres:18.6-trixie`), headless and ClusterIP services, initialization scripts, dedicated service account, and persistent data storage (`8Gi`).
+- **Bundled PostgreSQL (`documenso-postgresql`):** Bundled standalone PostgreSQL StatefulSet (`postgres:18.7-trixie`), headless and ClusterIP services, initialization scripts, dedicated service account, and persistent data storage (`8Gi`).
 - **Bundled Redis / Valkey (`documenso-redis`):** Bundled standalone Valkey StatefulSet (`valkey:9.2`) powering BullMQ job queues, password authentication, headless and ClusterIP services, dedicated service account, and persistent data storage (`1Gi`).
 - **Gateway API HTTPRoute (`documenso`):** Optional Gateway API HTTPRoute resource for modern routing via Kubernetes Gateway API controllers.
 - **ExternalSecret (`documenso`):** Optional External Secrets Operator v1 resource for synchronizing application, database, SMTP, S3, and Redis credentials from external secret stores.
@@ -99,8 +99,8 @@ timoni -n default delete documenso
 | `podDisruptionBudget.enabled` | `bool` | `true` | Create a PodDisruptionBudget for voluntary disruptions |
 | `podDisruptionBudget.minAvailable` | `int` | `1` | Minimum available Documenso pods |
 | `image.repository` | `string` | `"ghcr.io/documenso/documenso"` | Official Documenso image repository |
-| `image.tag` | `string` | `"v2.22.0"` | Pinned official Documenso release tag |
-| `image.digest` | `string` | `"sha256:f9976d2142d34ee89506e161b0a5ec859a0c327f3fe0a398b46d3941fc8dd35e"` | Immutable multi-architecture OCI manifest digest |
+| `image.tag` | `string` | `"v2.23.1"` | Pinned official Documenso release tag |
+| `image.digest` | `string` | `"sha256:0a3221a7075fd88f029bfb132c1bf863f70cc8b2c2302535b983b6b47eca52c2"` | Immutable multi-architecture OCI manifest digest |
 | `image.pullPolicy` | `string` | `"IfNotPresent"` | Kubernetes image pull policy |
 | `imagePullSecrets` | `list` | `[]` | Registry credentials for private mirrors |
 | `documenso.publicUrl` | `string` | `""` | Canonical public URL (empty derives from first HTTPRoute hostname) |
@@ -124,7 +124,7 @@ timoni -n default delete documenso
 | `postgresql.enabled` | `bool` | `true` | Deploy bundled standalone PostgreSQL subchart |
 | `postgresql.architecture` | `string` | `"standalone"` | PostgreSQL architecture pattern |
 | `postgresql.image.repository` | `string` | `"docker.io/library/postgres"` | Container image repository for PostgreSQL |
-| `postgresql.image.tag` | `string` | `"18.6-trixie"` | Container image tag for PostgreSQL |
+| `postgresql.image.tag` | `string` | `"18.7-trixie"` | Container image tag for PostgreSQL |
 | `postgresql.image.digest` | `string` | `""` | Optional immutable manifest digest for PostgreSQL |
 | `postgresql.image.pullPolicy` | `string` | `"IfNotPresent"` | PostgreSQL image pull policy |
 | `postgresql.auth.database` | `string` | `"documenso"` | Application database created on first initialization |
@@ -252,8 +252,8 @@ timoni -n default delete documenso
 | `probes.readiness.timeoutSeconds` | `int` | `5` | Timeout for one readiness probe |
 | `probes.readiness.failureThreshold` | `int` | `3` | Consecutive failures before traffic is withdrawn |
 | `waitForServices.image.repository` | `string` | `"docker.io/library/busybox"` | Official BusyBox image used to wait for state services |
-| `waitForServices.image.tag` | `string` | `"1.37.0"` | Pinned multi-platform BusyBox tag |
-| `waitForServices.image.digest` | `string` | `"sha256:bdf57e528e45e4433820e045b29b4597825a1c9e38353532d90a01445013f82e"` | Pinned multi-platform BusyBox digest |
+| `waitForServices.image.tag` | `string` | `"1.38.0"` | Pinned multi-platform BusyBox tag |
+| `waitForServices.image.digest` | `string` | `"sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5"` | Pinned multi-platform BusyBox digest |
 | `waitForServices.image.pullPolicy` | `string` | `"IfNotPresent"` | Pull policy for the dependency wait image |
 | `waitForServices.timeoutSeconds` | `int` | `180` | Maximum seconds each dependency wait loop may run |
 | `waitForServices.resources.requests.cpu` | `string` | `"10m"` | Compute CPU request for dependency wait container |
@@ -291,6 +291,13 @@ timoni -n default delete documenso
 - **Documentation:** [https://docs.documenso.com/](https://docs.documenso.com/)
 - **Upstream Source Code:** [https://github.com/documenso/documenso](https://github.com/documenso/documenso)
 - **Timoni Documentation:** [https://timoni.sh/](https://timoni.sh/)
+
+## Changelog
+
+### 0.1.1 - 2026-12-29
+- **Changed:** Upgraded Documenso container image from `v2.22.0` to `v2.23.1` (`ghcr.io/documenso/documenso:v2.23.1@sha256:0a3221a7075fd88f029bfb132c1bf863f70cc8b2c2302535b983b6b47eca52c2`).
+- **Changed:** Upgraded bundled PostgreSQL image from `18.6-trixie` to `18.7-trixie` (`docker.io/library/postgres:18.7-trixie`).
+- **Changed:** Upgraded BusyBox init image from `1.37.0` to `1.38.0` (`docker.io/library/busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5`).
 
 ## Kubesec Scan Scores
 

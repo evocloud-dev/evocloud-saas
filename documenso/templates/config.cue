@@ -87,7 +87,7 @@ import (
 		architecture:     *"standalone" | string
 		image: timoniv1.#Image & {
 			repository: *"docker.io/library/postgres" | string
-			tag:        *"18.6-trixie" | string
+			tag:        *"18.7-trixie" | string
 			digest:     *"" | string
 			pullPolicy: *"IfNotPresent" | "Always" | "Never"
 		}
@@ -329,8 +329,8 @@ import (
 	waitForServices: {
 		image: timoniv1.#Image & {
 			repository: *"docker.io/library/busybox" | string
-			tag:        *"1.37.0" | string
-			digest:     *"sha256:bdf57e528e45e4433820e045b29b4597825a1c9e38353532d90a01445013f82e" | string
+			tag:        *"1.38.0" | string
+			digest:     *"sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5" | string
 			pullPolicy: *"IfNotPresent" | "Always" | "Never"
 		}
 		timeoutSeconds: *180 | int & >0

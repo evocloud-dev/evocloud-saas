@@ -4,17 +4,17 @@ package main
 values: {
 	image: {
 		repository: "ghcr.io/documenso/documenso"
-		tag:        "v2.22.0"
-		digest:     "sha256:f9976d2142d34ee89506e161b0a5ec859a0c327f3fe0a398b46d3941fc8dd35e"
+		tag:        "v2.23.1"
+		digest:     "sha256:0a3221a7075fd88f029bfb132c1bf863f70cc8b2c2302535b983b6b47eca52c2"
 	}
 	waitForServices: image: {
 		repository: "docker.io/library/busybox"
-		tag:        "1.37.0"
-		digest:     "sha256:bdf57e528e45e4433820e045b29b4597825a1c9e38353532d90a01445013f82e"
+		tag:        "1.38.0"
+		digest:     "sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5"
 	}
 	postgresql: image: {
 		repository: "docker.io/library/postgres"
-		tag:        "18.6-trixie"
+		tag:        "18.7-trixie"
 	}
 	redis: image: {
 		repository: "docker.io/valkey/valkey"
