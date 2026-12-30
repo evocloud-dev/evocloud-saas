@@ -5,12 +5,12 @@
 [ntfy](https://ntfy.sh) is an open-source, self-hosted HTTP-based pub-sub push notification service. It allows scripts, services, and servers to send push notifications to phones or desktops via simple `PUT`/`POST` requests, with support for SQLite or PostgreSQL storage, access control, attachments, Prometheus metrics, OIDC SSO, outbound SMTP, and S3 backups.
 
 ## Application Information
-- **Version:** `v2.32.0`
+- **Version:** `v2.41.0`
 - **Official Website:** [https://ntfy.sh/](https://ntfy.sh/)
 - **Upstream Project:** [https://github.com/binwiederhier/ntfy](https://github.com/binwiederhier/ntfy)
 - **Container Base:**
-  - ntfy Application: [docker.io/binwiederhier/ntfy](https://hub.docker.com/r/binwiederhier/ntfy) (`docker.io/binwiederhier/ntfy:v2.32.0`)
-  - Database Backend (PostgreSQL): [docker.io/library/postgres](https://hub.docker.com/_/postgres) (`docker.io/library/postgres:18.6-trixie`)
+  - ntfy Application: [docker.io/binwiederhier/ntfy](https://hub.docker.com/r/binwiederhier/ntfy) (`docker.io/binwiederhier/ntfy:v2.41.0`)
+  - Database Backend (PostgreSQL): [docker.io/library/postgres](https://hub.docker.com/_/postgres) (`docker.io/library/postgres:18.7-trixie`)
   - PostgreSQL Init Wait: [docker.io/library/busybox](https://hub.docker.com/_/busybox) (`docker.io/library/busybox:1.37`)
   - Backup Archiver (optional): [docker.io/library/alpine](https://hub.docker.com/_/alpine) (`docker.io/library/alpine:3.22`)
   - Backup S3 Uploader (optional): [docker.io/helmforge/mc](https://hub.docker.com/r/helmforge/mc) (`docker.io/helmforge/mc:1.0.0`)
@@ -24,7 +24,7 @@
 - **Secrets (`ntfy-admin`, `ntfy-db`, `ntfy-oidc`, `ntfy-smtp`, `ntfy-backup-s3`):** Conditional Kubernetes Secrets for managed admin bootstrap credentials, PostgreSQL connection credentials, OIDC client secret, SMTP password, and S3 backup credentials.
 - **Service (`ntfy`):** Kubernetes `ClusterIP` Service exposing the HTTP API and web UI on port `80` (with optional dual-stack configuration).
 - **PersistentVolumeClaim (`ntfy-data`):** Persistent volume claim mounted at `/var/cache/ntfy` for SQLite databases, message cache, and attachments (`2Gi` default), or bounded `emptyDir` when persistence is disabled.
-- **Bundled PostgreSQL (`ntfy-postgresql`):** Bundled standalone PostgreSQL (`docker.io/library/postgres:18.6-trixie`) with dedicated authentication Secret, configuration and initdb ConfigMaps, headless and ClusterIP Services, non-root execution (`999:999`), and persistent volume claim storage (`8Gi` default).
+- **Bundled PostgreSQL (`ntfy-postgresql`):** Bundled standalone PostgreSQL (`docker.io/library/postgres:18.7-trixie`) with dedicated authentication Secret, configuration and initdb ConfigMaps, headless and ClusterIP Services, non-root execution (`999:999`), and persistent volume claim storage (`8Gi` default).
 - **ServiceAccount (`ntfy` / `ntfy-backup`):** Optional dedicated ServiceAccount for the ntfy workload and optional dedicated ServiceAccount for S3 backups with `automountServiceAccountToken: false` and IRSA/Pod Identity annotation support.
 - **Gateway API HTTPRoute (`ntfy`):** Optional Gateway API `HTTPRoute` resource for routing external traffic via Kubernetes Gateway API controllers.
 - **ExternalSecret (`ntfy-*`):** Optional External Secrets Operator `ExternalSecret` resources (`externalSecrets.items`) for syncing secrets from external secret stores.
@@ -98,7 +98,7 @@ timoni -n default delete ntfy
 | `commonLabels` | `object` | `{}` | Additional labels applied to all module resources |
 | `commonAnnotations` | `object` | `{}` | Additional annotations applied to all module resources |
 | `image.repository` | `string` | `"docker.io/binwiederhier/ntfy"` | Container image repository |
-| `image.tag` | `string` | `"v2.32.0"` | Container image release tag |
+| `image.tag` | `string` | `"v2.41.0"` | Container image release tag |
 | `image.pullPolicy` | `string` | `"IfNotPresent"` | Kubernetes image pull policy |
 | `imagePullSecrets` | `list` | `[]` | Registry credentials for private mirrors |
 | `containerPorts.http` | `int` | `2586` | Container HTTP listen port |
@@ -123,7 +123,7 @@ timoni -n default delete ntfy
 | `ntfy.extraEnv` | `list` | `[]` | Extra container environment variables |
 | `postgresql.enabled` | `bool` | `true` | Connect to an accompanying bundled PostgreSQL instance (`<name>-postgresql`) |
 | `postgresql.image.repository` | `string` | `"docker.io/library/postgres"` | PostgreSQL container image repository |
-| `postgresql.image.tag` | `string` | `"18.6-trixie"` | PostgreSQL container image tag |
+| `postgresql.image.tag` | `string` | `"18.7-trixie"` | PostgreSQL container image tag |
 | `postgresql.auth.database` | `string` | `"ntfy"` | PostgreSQL database name |
 | `postgresql.auth.username` | `string` | `"ntfy"` | PostgreSQL username |
 | `postgresql.auth.password` | `string` | `"postgresql-password"` | PostgreSQL password |
@@ -199,6 +199,12 @@ timoni -n default delete ntfy
 - [Official ntfy Documentation](https://docs.ntfy.sh/)
 - [ntfy GitHub Repository](https://github.com/binwiederhier/ntfy)
 - [Timoni Documentation](https://timoni.sh)
+
+## Changelog
+
+### 0.1.1 - 2026-12-30
+- **Changed:** Upgraded ntfy container image from `v2.32.0` to `v2.41.0` (`docker.io/binwiederhier/ntfy:v2.41.0`).
+- **Changed:** Upgraded PostgreSQL container image from `18.6-trixie` to `18.7-trixie` (`docker.io/library/postgres:18.7-trixie`).
 
 ## Kubesec Scan Scores
 

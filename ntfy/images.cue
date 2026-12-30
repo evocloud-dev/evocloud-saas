@@ -4,7 +4,7 @@ package main
 values: {
 	image: {
 		repository: *"docker.io/binwiederhier/ntfy" | string
-		tag:        *"v2.32.0" | string
+		tag:        *"v2.41.0" | string
 		digest:     *"" | string
 		pullPolicy: *"IfNotPresent" | "Always" | "Never"
 	}
@@ -16,7 +16,7 @@ values: {
 	}
 	postgresql: image: {
 		repository: *"docker.io/library/postgres" | string
-		tag:        *"18.6-trixie" | string
+		tag:        *"18.7-trixie" | string
 		digest:     *"" | string
 		pullPolicy: *"IfNotPresent" | "Always" | "Never"
 	}

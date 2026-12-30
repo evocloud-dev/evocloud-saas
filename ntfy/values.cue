@@ -28,7 +28,7 @@ values: {
 		// -- ntfy container image
 		repository: "docker.io/binwiederhier/ntfy"
 		// -- Image tag
-		tag:        "v2.32.0"
+		tag:        "v2.41.0"
 		pullPolicy: "IfNotPresent"
 	}
 
@@ -137,7 +137,7 @@ values: {
 			// -- PostgreSQL container image
 			repository: "docker.io/library/postgres"
 			// -- Image tag
-			tag:        "18.6-trixie"
+			tag:        "18.7-trixie"
 			pullPolicy: "IfNotPresent"
 		}
 		auth: {
@@ -251,7 +251,7 @@ values: {
 
 	gateway: {
 		// -- Enable Gateway API HTTPRoute (alternative to Ingress; requires Gateway API CRDs)
-		enabled: true
+		enabled: false
 		// -- Annotations for the HTTPRoute
 		annotations: {}
 		// -- parentRefs pointing to your Gateway resource
