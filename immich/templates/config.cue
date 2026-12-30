@@ -33,7 +33,7 @@ import (
 
 	image: timoniv1.#Image & {
 		repository: *"ghcr.io/immich-app/immich-server" | string
-		tag:        *"v3.4.1" | string
+		tag:        *"v4.0.1" | string
 		pullPolicy: *"IfNotPresent" | string
 	}
 
@@ -45,7 +45,7 @@ import (
 		}
 		image: timoniv1.#Image & {
 			repository: *"ghcr.io/immich-app/immich-machine-learning" | string
-			tag:        *"v3.4.1" | string
+			tag:        *"v4.0.1" | string
 			pullPolicy: *"IfNotPresent" | string
 		}
 		service: {
@@ -130,7 +130,7 @@ import (
 		fullnameOverride: *"" | string
 		image: timoniv1.#Image & {
 			repository: *"ghcr.io/immich-app/postgres" | string
-			tag:        *"14-vectorchord0.4.3-pgvectors0.2.0" | string
+			tag:        *"14-vectorchord1.1.1-pgvector0.8.7" | string
 			pullPolicy: *"IfNotPresent" | string
 		}
 		auth: {
@@ -194,7 +194,7 @@ import (
 		architecture:     *"standalone" | string
 		image: timoniv1.#Image & {
 			repository: *"docker.io/valkey/valkey" | string
-			tag:        *"8.1.11" | string
+			tag:        *"8.1.13" | string
 			pullPolicy: *"IfNotPresent" | string
 		}
 		auth: {
