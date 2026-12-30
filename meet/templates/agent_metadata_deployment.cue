@@ -77,6 +77,10 @@ import (
 						}
 
 						volumeMounts: [
+							{
+								name:      "tmp"
+								mountPath: "/tmp"
+							},
 							if #config.mountFiles != _|_ for idx, val in #config.mountFiles {
 								name:      "files-\(idx)"
 								mountPath: val.path
@@ -104,6 +108,10 @@ import (
 				if agentMetadata.tolerations != _|_ { tolerations: agentMetadata.tolerations }
 
 				volumes: [
+					{
+						name: "tmp"
+						emptyDir: {}
+					},
 					if #config.mountFiles != _|_ for idx, _ in #config.mountFiles {
 						name: "files-\(idx)"
 						configMap: name: "\(#config.metadata.name)-files-\(idx)"

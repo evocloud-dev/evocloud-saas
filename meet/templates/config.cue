@@ -79,7 +79,7 @@ import (
 		type:         *"ClusterIP" | "NodePort" | "LoadBalancer" | "ExternalName"
 		port:         int & >0 & <=65535
 		targetPort:   *port | (int & >0 & <=65535)
-		annotations:  {[string]: {}} | {[string]: string}
+		annotations:  *{} | {[string]: string}
 		externalName?: string
 	}
 
