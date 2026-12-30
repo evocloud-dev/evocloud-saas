@@ -11,7 +11,7 @@ import (
 // Define the module metadata
 modules: {
 	name: "evo-mastodon"
-	version: "0.1.3"
+	version: "0.1.4"
 }
 
 // Define the schema for the user-supplied values.
