@@ -16,7 +16,7 @@ values: {
 		// -- Official Langflow image repository.
 		repository: "docker.io/langflowai/langflow"
 		// -- Official Langflow image tag. Do not use a floating tag.
-		tag: "1.13.2"
+		tag: "1.14.1"
 		// -- Kubernetes image pull policy.
 		pullPolicy: "IfNotPresent"
 	}
