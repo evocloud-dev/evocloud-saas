@@ -26,7 +26,7 @@ values: {
 		// -- Repository.
 		repository: "docker.io/b3log/siyuan"
 		// -- Verified stable image tag.
-		tag: "v3.8.8"
+		tag: "v3.9.1"
 		// -- Kubernetes pull policy.
 		pullPolicy: "IfNotPresent"
 	}

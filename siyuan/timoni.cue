@@ -5,8 +5,13 @@
 package main
 
 import (
-	templates "timoni.sh/siyuan/templates"
+	templates "timoni.sh/evo-siyuan/templates"
 )
+
+module: {
+	name:    "siyuan"
+	version: "0.1.2"
+}
 
 // Define the schema for the user-supplied values.
 // At runtime, Timoni injects the supplied values
