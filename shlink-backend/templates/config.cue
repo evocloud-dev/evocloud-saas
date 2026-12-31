@@ -52,7 +52,7 @@ import (
 		registry:   *"docker.io" | string
 		repository: *"shlinkio/shlink" | string
 		pullPolicy: *"Always" | string
-		tag:        *"5.1.8" | string
+		tag:        *"5.2.1" | string
 		reference:  "\(registry)/\(repository):\(tag)"
 	}
 	imagePullSecrets: [...timoniv1.#ObjectReference] | *[]
@@ -332,7 +332,7 @@ import (
 		}
 		image: {
 			repository: *"rabbitmq" | string
-			tag:        *"4.4.0-management-alpine" | string
+			tag:        *"4.4.1-management-alpine" | string
 		}
 		resources: *{
 			limits: {
@@ -382,7 +382,7 @@ import (
 			registry:   *"docker.io" | string
 			repository: *"shlinkio/shlink-web-client" | string
 			pullPolicy: *"Always" | string
-			tag:        *"4.8.1" | string
+			tag:        *"4.9.1" | string
 		}
 		imagePullSecrets: [...timoniv1.#ObjectReference] | *[]
 		serviceAccount: {
