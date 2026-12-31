@@ -9,7 +9,7 @@ values: {
 	image: {
 		repository: "lasuite/meet-backend"
 		pullPolicy: "IfNotPresent"
-		tag:        "v1.36.3"
+		tag:        "v1.42.0"
 	}
 
 	nameOverride:     ""
@@ -324,7 +324,7 @@ values: {
 		image: {
 			repository: "lasuite/meet-frontend"
 			pullPolicy: "IfNotPresent"
-			tag:        "v1.36.3"
+			tag:        "v1.42.0"
 		}
 		dpAnnotations:         {}
 		command:               []
@@ -432,7 +432,7 @@ values: {
 		image: {
 			repository: "lasuite/meet-summary"
 			pullPolicy: "IfNotPresent"
-			tag:        "v1.36.3"
+			tag:        "v1.42.0"
 		}
 		dpAnnotations:         {}
 		command:               []
@@ -563,7 +563,7 @@ values: {
 		image: {
 			repository: "lasuite/meet-summary"
 			pullPolicy: "IfNotPresent"
-			tag:        "v1.36.3"
+			tag:        "v1.42.0"
 		}
 		dpAnnotations: {}
 		command: [
@@ -636,7 +636,7 @@ values: {
 		image: {
 			repository: "lasuite/meet-summary"
 			pullPolicy: "IfNotPresent"
-			tag:        "v1.36.3"
+			tag:        "v1.42.0"
 		}
 		dpAnnotations: {}
 		command: [
@@ -703,7 +703,7 @@ values: {
 		image: {
 			repository: "lasuite/meet-summary"
 			pullPolicy: "IfNotPresent"
-			tag:        "v1.36.3"
+			tag:        "v1.42.0"
 		}
 		dpAnnotations: {}
 		command: [
@@ -770,7 +770,7 @@ values: {
 		image: {
 			repository: "lasuite/meet-agents"
 			pullPolicy: "IfNotPresent"
-			tag:        "v1.36.3"
+			tag:        "v1.42.0"
 		}
 		dpAnnotations:         {}
 		command:               []
@@ -820,7 +820,7 @@ values: {
 		image: {
 			repository: "lasuite/meet-agents"
 			pullPolicy: "IfNotPresent"
-			tag:        "v1.36.3"
+			tag:        "v1.42.0"
 		}
 		dpAnnotations:         {}
 		command:               []
@@ -832,12 +832,12 @@ values: {
 		podAnnotations:        {}
 		resources: {
 			requests: {
-				cpu:    "10m"
-				memory: "32Mi"
+				cpu:    "50m"
+				memory: "128Mi"
 			}
 			limits: {
-				cpu:    "200m"
-				memory: "128Mi"
+				cpu:    "500m"
+				memory: "512Mi"
 			}
 		}
 		nodeSelector:          {}
@@ -993,7 +993,7 @@ values: {
 		}
 		image: {
 			repository: "quay.io/keycloak/keycloak"
-			tag:        "26.8.1"
+			tag:        "26.8.4"
 		}
 		adminUser: "su"
 		adminPassword: "su"
@@ -3392,7 +3392,7 @@ S21E
 		}
 		image: {
 			repository: "livekit/livekit-server"
-			tag:        "v1.13.11"
+			tag:        "v1.14.1"
 		}
 		host:      "livekit.127.0.0.1.nip.io"
 		apiKey:    "devkey"
