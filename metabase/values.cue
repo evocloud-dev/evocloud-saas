@@ -11,7 +11,7 @@ values: {
 
 	image: {
 		repository: "docker.io/metabase/metabase"
-		tag:        "v0.65.1"
+		tag:        "v0.66.4"
 		pullPolicy: "IfNotPresent"
 	}
 	imagePullSecrets: []
@@ -146,7 +146,7 @@ values: {
 		archivePrefix: "metabase"
 		images: {
 			// Image used for PostgreSQL backup (must have pg_dump)
-			postgresql: "docker.io/library/postgres:18.6-trixie"
+			postgresql: "docker.io/library/postgres:18.7-trixie"
 			// Image used for S3 upload (MinIO client)
 			uploader: "docker.io/helmforge/mc:1.0.0"
 		}
@@ -235,7 +235,7 @@ values: {
 		}
 		image: {
 			repository: "docker.io/library/postgres"
-			tag:        "18.6-trixie"
+			tag:        "18.7-trixie"
 			pullPolicy: "IfNotPresent"
 		}
 		auth: {
