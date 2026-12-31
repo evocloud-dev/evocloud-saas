@@ -354,7 +354,7 @@ import (
 	singleuser: {
 		image: {
 			name:       *"quay.io/jupyter/base-notebook" | string
-			tag:        *"2026-10-23" | string
+			tag:        *"2026-12-28" | string
 			pullPolicy: *"IfNotPresent" | "Always" | "Never"
 		}
 		cpu: {
