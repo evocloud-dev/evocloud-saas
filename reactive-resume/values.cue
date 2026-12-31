@@ -558,7 +558,7 @@ values: {
 			// -- Official image repository or controlled mirror.
 			repository: "docker.io/library/node"
 			// -- Pinned image tag; the application also pins its verified manifest digest.
-			tag: "24.21.0-alpine"
+			tag: "24.24.0-alpine"
 			// -- Kubernetes image pull policy.
 			pullPolicy: "IfNotPresent"
 			digest: ""

@@ -14,7 +14,7 @@ values: {
 	}
 	admission: image: {
 		repository: *"docker.io/library/node" | string
-		tag:        *"24.21.0-alpine" | string
+		tag:        *"24.24.0-alpine" | string
 		digest:     *"" | string
 	}
 	postgresql: image: {
