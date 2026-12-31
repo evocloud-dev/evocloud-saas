@@ -23,7 +23,7 @@ values: {
 		// SonarQube image repository. Uses the official Docker image.
 		repository: "docker.io/library/sonarqube"
 		// SonarQube Community Build image tag.
-		tag:        "26.9.0.129388-community"
+		tag:        "26.12.0.136340-community"
 		// Image pull policy.
 		pullPolicy: "IfNotPresent"
 		digest:     ""
@@ -129,7 +129,7 @@ values: {
 		}
 		image: {
 			repository: "docker.io/library/postgres"
-			tag:        "18.6-trixie"
+			tag:        "18.7-trixie"
 			pullPolicy: "IfNotPresent"
 			digest:     ""
 		}

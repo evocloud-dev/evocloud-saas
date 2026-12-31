@@ -4,18 +4,18 @@
 [SonarQube](https://www.sonarsource.com/products/sonarqube/) is an open-source static code analysis platform developed by SonarSource. It provides continuous inspection of code quality and security across multiple programming languages to detect bugs, code smells, and security vulnerabilities, enforcing Quality Gates across continuous integration and deployment pipelines.
 
 ## Application Information
-- **Version:** `26.9.0.129388-community`
+- **Version:** `26.12.0.136340-community`
 - **Official Website:** [https://www.sonarsource.com/products/sonarqube/](https://www.sonarsource.com/products/sonarqube/)
 - **Upstream Project:** [https://github.com/SonarSource/sonarqube](https://github.com/SonarSource/sonarqube)
 - **Container Base:**
-  - SonarQube Server: [docker.io/library/sonarqube](https://hub.docker.com/_/sonarqube) (`docker.io/library/sonarqube:26.9.0.129388-community`)
-  - PostgreSQL Database: [docker.io/library/postgres](https://hub.docker.com/_/postgres) (`docker.io/library/postgres:18.6-trixie`)
+  - SonarQube Server: [docker.io/library/sonarqube](https://hub.docker.com/_/sonarqube) (`docker.io/library/sonarqube:26.12.0.136340-community`)
+  - PostgreSQL Database: [docker.io/library/postgres](https://hub.docker.com/_/postgres) (`docker.io/library/postgres:18.7-trixie`)
   - Init Containers / Utilities: [docker.io/library/busybox](https://hub.docker.com/_/busybox) (`docker.io/library/busybox:1.38`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
 ## Components
-- **SonarQube Server (`sonarqube`):** Core application server (`Deployment/sona-sonarqube`) running `sonarqube:26.9.0.129388-community` on port 9000, managing static code analysis, the embedded search index, and the administration console.
-- **PostgreSQL Database (`postgresql`):** Dedicated PostgreSQL 18 StatefulSet (`StatefulSet/sona-postgresql`) running `postgres:18.6-trixie` with persistent volume storage (`20Gi`), headless service, and automated secret credentials management.
+- **SonarQube Server (`sonarqube`):** Core application server (`Deployment/sona-sonarqube`) running `sonarqube:26.12.0.136340-community` on port 9000, managing static code analysis, the embedded search index, and the administration console.
+- **PostgreSQL Database (`postgresql`):** Dedicated PostgreSQL 18 StatefulSet (`StatefulSet/sona-postgresql`) running `postgres:18.7-trixie` with persistent volume storage (`20Gi`), headless service, and automated secret credentials management.
 - **SonarQube Service (`sonarqube`):** ClusterIP service exposing port 9000 for internal cluster communications, CI/CD runners, and reverse proxies.
 - **PostgreSQL Services (`postgresql`, `postgresql-primary-headless`):** ClusterIP and headless services routing database traffic on port 5432.
 - **Persistent Storage (`data`, `extensions`, `logs`, `standalone.persistence`):** Dedicated PersistentVolumeClaims for SonarQube data (`10Gi`), extensions & plugins (`5Gi`), server logs (`5Gi`), and PostgreSQL data directory (`20Gi`).
@@ -95,7 +95,7 @@ timoni -n default delete sona
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `image.repository` | string | `docker.io/library/sonarqube` | Container image repository for SonarQube |
-| `image.tag` | string | `26.9.0.129388-community` | Pinned container image tag for SonarQube |
+| `image.tag` | string | `26.12.0.136340-community` | Pinned container image tag for SonarQube |
 | `image.pullPolicy` | string | `IfNotPresent` | Kubernetes image pull policy |
 | `containerPorts.http` | int | `9000` | HTTP container listening port |
 | `service.port` | int | `9000` | Kubernetes Service port |
@@ -106,7 +106,7 @@ timoni -n default delete sona
 | `resources` | object | `{requests: {cpu: "500m", memory: "2Gi"}, limits: {cpu: "2", memory: "3Gi"}}` | Container resource requests and limits for SonarQube |
 | `postgresql.enabled` | bool | `true` | Deploy internal PostgreSQL database subchart |
 | `postgresql.image.repository` | string | `docker.io/library/postgres` | Container image repository for PostgreSQL |
-| `postgresql.image.tag` | string | `18.6-trixie` | Container image tag for PostgreSQL |
+| `postgresql.image.tag` | string | `18.7-trixie` | Container image tag for PostgreSQL |
 | `postgresql.auth.database` | string | `sonarqube` | Database name created on initialization |
 | `postgresql.auth.username` | string | `sonar` | Database username for SonarQube connectivity |
 | `postgresql.standalone.persistence.size` | string | `20Gi` | Storage capacity allocated for PostgreSQL data |
@@ -147,6 +147,12 @@ values: {
 - [Official SonarQube Repository](https://github.com/SonarSource/sonarqube)
 - [SonarQube Documentation](https://docs.sonarsource.com/sonarqube-community-build/)
 - [Timoni Documentation](https://timoni.sh)
+
+## Changelog
+
+### 0.1.2 - 2026-12-31
+- **Changed:** Upgraded SonarQube container image from `26.9.0.129388-community` to `26.12.0.136340-community` (`docker.io/library/sonarqube:26.12.0.136340-community`).
+- **Changed:** Upgraded PostgreSQL container image from `18.6-trixie` to `18.7-trixie` (`docker.io/library/postgres:18.7-trixie`).
 
 ## Kubesec Scan Scores
 
