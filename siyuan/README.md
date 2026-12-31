@@ -6,10 +6,10 @@
 
 ## Application Information
 
-- **Version:** 3.8.8
+- **Version:** 3.9.1
 - **Official Website:** [https://b3log.org/siyuan/](https://b3log.org/siyuan/)
 - **Upstream Project:** [https://github.com/siyuan-note/siyuan](https://github.com/siyuan-note/siyuan)
-- **Container Base:** [docker.io/b3log/siyuan](https://hub.docker.com/r/b3log/siyuan) (`docker.io/b3log/siyuan:v3.8.8`)
+- **Container Base:** [docker.io/b3log/siyuan](https://hub.docker.com/r/b3log/siyuan) (`docker.io/b3log/siyuan:v3.9.1`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
 ## Components
@@ -89,7 +89,7 @@ timoni -n default delete siyuan
 | `commonLabels` | `object` | `{}` | Extra resource labels; selector labels are reserved |
 | `replicaCount` | `int` | `1` | Exactly one writer per workspace, including RWX volumes |
 | `image.repository` | `string` | `"docker.io/b3log/siyuan"` | Container image repository |
-| `image.tag` | `string` | `"v3.8.8"` | Verified stable image tag |
+| `image.tag` | `string` | `"v3.9.1"` | Verified stable image tag |
 | `image.digest` | `string` | `""` | Container image digest |
 | `image.pullPolicy` | `string` | `"IfNotPresent"` | Kubernetes pull policy |
 | `imagePullSecrets` | `list` | `[]` | Registry credentials for a private mirror |
@@ -213,6 +213,9 @@ values: {
 ---
 
 ## Changelog
+
+### 0.1.2 - 2026-12-31
+- **Changed:** Upgraded SiYuan container image from `v3.8.8` to `v3.9.1` (`docker.io/b3log/siyuan:v3.9.1`).
 
 ### 0.1.1 - 2026-10-28
 - **Changed:** Upgraded SiYuan container image from `v3.8.5` to `v3.8.8` (`docker.io/b3log/siyuan:v3.8.8`).

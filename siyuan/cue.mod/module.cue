@@ -1,2 +1,2 @@
-module: "timoni.sh/siyuan"
+module: "timoni.sh/evo-siyuan"
 language: version: "v0.17.1"
