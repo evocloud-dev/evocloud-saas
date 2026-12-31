@@ -6,12 +6,12 @@
 
 ## Application Information
 
-- **Version:** v8.2.2
+- **Version:** v9.0.1
 - **Official Website:** [https://joinpeertube.org/](https://joinpeertube.org/)
 - **Documentation:** [https://docs.joinpeertube.org/](https://docs.joinpeertube.org/)
 - **Upstream Project:** [https://github.com/Chocobozzz/PeerTube](https://github.com/Chocobozzz/PeerTube)
 - **Container Base:**
-  - PeerTube Server: [docker.io/chocobozzz/peertube](https://hub.docker.com/r/chocobozzz/peertube) (`docker.io/chocobozzz/peertube:v8.2.2`)
+  - PeerTube Server: [docker.io/chocobozzz/peertube](https://hub.docker.com/r/chocobozzz/peertube) (`docker.io/chocobozzz/peertube:v9.0.1`)
   - PeerTube Runner: [docker.io/zendet/peertube-runner](https://hub.docker.com/r/zendet/peertube-runner) (`docker.io/zendet/peertube-runner:0.4.0-ctranslate2`)
   - PostgreSQL Database: [docker.io/postgres](https://hub.docker.com/_/postgres) (`docker.io/postgres:16-alpine`)
   - Redis Cache: [docker.io/redis](https://hub.docker.com/_/redis) (`docker.io/redis:7-alpine`)
@@ -19,7 +19,7 @@
 
 ## Components
 
-- **PeerTube Server (`peertube-server`):** Primary workload Deployment running `docker.io/chocobozzz/peertube:v8.2.2` hosting the web application, REST API, ActivityPub federation, live streaming RTMP/RTMPS ingest, and metrics endpoints.
+- **PeerTube Server (`peertube-server`):** Primary workload Deployment running `docker.io/chocobozzz/peertube:v9.0.1` hosting the web application, REST API, ActivityPub federation, live streaming RTMP/RTMPS ingest, and metrics endpoints.
 - **PeerTube VOD Runner (`peertube-runner-vod`):** Dedicated worker StatefulSet running `docker.io/zendet/peertube-runner:0.4.0-ctranslate2` executing remote video transcoding (Web Video, HLS) and automated transcription via Whisper AI (`whisper-ctranslate2`).
 - **PostgreSQL Database (`peertube-postgresql`):** Bundled PostgreSQL 16 StatefulSet (`docker.io/postgres:16-alpine`) persisting video metadata, user channels, federation relationships, comments, and application state.
 - **Redis Cache & Queue (`peertube-redis`):** Bundled Redis 7 StatefulSet (`docker.io/redis:7-alpine`) handling session caching and BullMQ background task execution.
@@ -109,7 +109,7 @@ timoni -n default delete peertube
 | `server.enabled` | bool | `true` | Enable PeerTube core server |
 | `server.replicas` | int | `1` | Number of PeerTube server replicas |
 | `server.container.image.repository` | string | `chocobozzz/peertube` | Container image repository |
-| `server.container.image.tag` | string | `v8.2.2` | Container image tag |
+| `server.container.image.tag` | string | `v9.0.1` | Container image tag |
 | `server.container.image.pullPolicy` | string | `IfNotPresent` | Kubernetes image pull policy |
 | `server.containerPort` | int | `9000` | PeerTube Web and API HTTP container port |
 | `server.metricsPort` | int | `9091` | Prometheus metrics container port |
@@ -185,6 +185,11 @@ values: {
 - [Official PeerTube Documentation](https://docs.joinpeertube.org/)
 - [PeerTube GitHub Repository](https://github.com/Chocobozzz/PeerTube)
 - [Timoni Documentation](https://timoni.sh)
+
+## Changelog
+
+### 0.1.2 - 2026-12-31
+- **Changed:** Upgraded PeerTube Server container image from `v8.2.4` to `v9.0.1` (`docker.io/chocobozzz/peertube:v9.0.1`).
 
 ## Kubesec Scan Scores
 
