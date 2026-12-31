@@ -18,7 +18,7 @@ values: {
 		registry:   "docker.io"
 		repository: "shlinkio/shlink"
 		pullPolicy: "Always"
-		tag:        "5.1.8"
+		tag:        "5.2.1"
 	}
 	imagePullSecrets: []
 	replicaCount: 1
@@ -295,7 +295,7 @@ values: {
 		}
 		image: {
 			repository: "rabbitmq"
-			tag:        "4.4.0-management-alpine"
+			tag:        "4.4.1-management-alpine"
 		}
 		resources: {
 			limits: {
@@ -341,7 +341,7 @@ values: {
 			registry:   "docker.io"
 			repository: "shlinkio/shlink-web-client"
 			pullPolicy: "Always"
-			tag:        "4.8.1"
+			tag:        "4.9.1"
 		}
 		imagePullSecrets: []
 		replicaCount: 1
