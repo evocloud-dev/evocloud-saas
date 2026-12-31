@@ -19,7 +19,7 @@ values: {
 		// -- Image pull policy
 		pullPolicy: "IfNotPresent"
 		// -- Image tag (defaults to chart appVersion). Never use 'latest'.
-		tag: "5.2.1"
+		tag: "5.3.0"
 	}
 
 	// -- Image pull secrets
