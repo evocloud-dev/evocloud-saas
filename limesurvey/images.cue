@@ -4,7 +4,7 @@ package main
 values: {
 	image: {
 		repository: *"adamzammit/limesurvey" | string
-		tag:        *"7.7.0.1" | string
+		tag:        *"7.16.1" | string
 		digest:     *"" | string
 		pullPolicy: *"IfNotPresent" | string
 	}

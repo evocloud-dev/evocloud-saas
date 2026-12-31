@@ -18,7 +18,7 @@ values: {
 	}
 	image: {
 		repository: "adamzammit/limesurvey"
-		tag:        "7.6.0"
+		tag:        "7.16.1"
 		digest:     ""
 	}
 	mariadb: {

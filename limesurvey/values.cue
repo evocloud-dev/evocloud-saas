@@ -16,7 +16,7 @@ values: {
 		// -- The docker image pull policy
 		pullPolicy: "IfNotPresent"
 		// -- The docker image tag to use
-		tag: "7.7.0.1"
+		tag: "7.16.1"
 		// -- Container image digest
 		digest: ""
 	}
