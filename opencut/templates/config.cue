@@ -67,7 +67,7 @@ import (
 	#postgresqlLabels: {[string]: string} & {
 		"app.kubernetes.io/name":       "postgresql"
 		"app.kubernetes.io/instance":   #fullname
-		"app.kubernetes.io/version":    "18.6"
+		"app.kubernetes.io/version":    "18.7"
 		"app.kubernetes.io/managed-by": "timoni"
 		"app.kubernetes.io/part-of":    "helmforge"
 	}
@@ -482,7 +482,7 @@ import (
 		fullnameOverride: *"" | string
 		image: timoniv1.#Image & {
 			repository: *"docker.io/library/postgres" | string
-			tag:        *"18.6-trixie" | string
+			tag:        *"18.7-trixie" | string
 			digest:     *"" | string
 			pullPolicy: *"IfNotPresent" | "Always" | "Never"
 		}

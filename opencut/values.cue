@@ -96,7 +96,7 @@ values: {
 			// -- PostgreSQL image repository.
 			repository: "docker.io/library/postgres"
 			// -- PostgreSQL image tag.
-			tag: "18.6-trixie"
+			tag: "18.7-trixie"
 			// -- PostgreSQL image pull policy.
 			pullPolicy: "IfNotPresent"
 		}
