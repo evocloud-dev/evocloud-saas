@@ -5,13 +5,13 @@
 [OpenCloud](https://opencloud.eu/) is an open-source, database-free file collaboration and sync-and-share platform built in Go for native browser identity (OIDC), Graph API, and WebDAV access. Storing configuration, identity keys, file metadata, and extended attributes (`xattrs`) together on a single persistent POSIX volume without requiring external SQL databases, OpenCloud runs as a hardened monolithic Kubernetes Deployment with native TLS, `xattr` storage admission verification, optional Gateway API (`HTTPRoute` + `BackendTLSPolicy`) routing, authenticated Prometheus metrics, and External Secrets Operator integration.
 
 ## Application Information
-- **Version:** `9.1.1`
+- **Version:** `9.1.2`
 - **Official Website:** [https://opencloud.eu/](https://opencloud.eu/)
 - **Upstream Project:** [https://github.com/opencloud-eu/opencloud](https://github.com/opencloud-eu/opencloud)
 - **Container Base:**
-  - OpenCloud Server & Bootstrap Init: [docker.io/opencloudeu/opencloud](https://hub.docker.com/r/opencloudeu/opencloud) (`opencloudeu/opencloud:9.1.1`)
+  - OpenCloud Server & Bootstrap Init: [docker.io/opencloudeu/opencloud](https://hub.docker.com/r/opencloudeu/opencloud) (`opencloudeu/opencloud:9.1.2`)
   - Evaluation TLS Init (OpenSSL): [docker.io/alpine/openssl](https://hub.docker.com/r/alpine/openssl) (`alpine/openssl:3.5.9`)
-  - Optional Metrics Proxy Sidecar (Node.js): [docker.io/library/node](https://hub.docker.com/_/node) (`node:24.21.0-alpine3.23`)
+  - Optional Metrics Proxy Sidecar (Node.js): [docker.io/library/node](https://hub.docker.com/_/node) (`node:26.15.1-alpine3.25`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
 ## Components
@@ -115,7 +115,7 @@ timoni -n default delete opencloud
 | `commonAnnotations` | `object` | `{}` | Annotations added to every resource |
 | `replicaCount` | `int` | `1` | Fixed to `1` monolithic replica (distributed HA is not supported) |
 | `image.repository` | `string` | `"docker.io/opencloudeu/opencloud"` | OpenCloud container image repository |
-| `image.tag` | `string` | `"9.1.1"` | Verified stable image tag (`latest`, `stable`, `main`, `master`, `dev` rejected) |
+| `image.tag` | `string` | `"9.1.2"` | Verified stable image tag (`latest`, `stable`, `main`, `master`, `dev` rejected) |
 | `image.digest` | `string` | `""` | Optional immutable OCI manifest digest |
 | `image.pullPolicy` | `string` | `"IfNotPresent"` | Kubernetes image pull policy |
 | `imagePullSecrets` | `list` | `[]` | Registry credentials for private image mirrors |
@@ -190,7 +190,7 @@ timoni -n default delete opencloud
 | `metrics.token` | `string` | `""` | Optional inline metrics Bearer token (at least 16 characters; defaults to evaluation token if empty) |
 | `metrics.tokenKey` | `string` | `"token"` | Secret key containing the metrics Bearer token |
 | `metrics.image.repository` | `string` | `"docker.io/library/node"` | Metrics proxy sidecar image repository |
-| `metrics.image.tag` | `string` | `"24.21.0-alpine3.23"` | Metrics proxy sidecar image tag |
+| `metrics.image.tag` | `string` | `"26.15.1-alpine3.25"` | Metrics proxy sidecar image tag |
 | `metrics.image.digest` | `string` | `""` | Optional immutable OCI manifest digest for metrics sidecar |
 | `metrics.image.pullPolicy` | `string` | `"IfNotPresent"` | Metrics sidecar image pull policy |
 | `metrics.resources.requests.cpu` | `string` | `"10m"` | Compute CPU request for metrics sidecar |
@@ -213,6 +213,12 @@ timoni -n default delete opencloud
 - **Upstream Source Code:** [https://github.com/opencloud-eu/opencloud](https://github.com/opencloud-eu/opencloud)
 - **Helm Chart Documentation:** [https://helmforge.dev/docs/charts/opencloud](https://helmforge.dev/docs/charts/opencloud)
 - **Timoni Documentation:** [https://timoni.sh/](https://timoni.sh/)
+
+## Changelog
+
+### 0.1.1 - 2026-12-30
+- **Changed:** Upgraded OpenCloud container image from `9.1.1` to `9.1.2` (`docker.io/opencloudeu/opencloud:9.1.2`).
+- **Changed:** Upgraded Metrics Proxy Sidecar Node.js image from `24.21.0-alpine3.23` to `26.15.1-alpine3.25` (`docker.io/library/node:26.15.1-alpine3.25`).
 
 ## Kubesec Scan Scores
 

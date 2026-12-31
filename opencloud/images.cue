@@ -6,13 +6,13 @@ package main
 values: {
 	image: {
 		repository: *"docker.io/opencloudeu/opencloud" | string
-		tag:        *"9.1.1" | string
+		tag:        *"9.1.2" | string
 		digest:     *"" | string
 		pullPolicy: *"IfNotPresent" | "Always" | "Never"
 	}
 	metrics: image: {
 		repository: *"docker.io/library/node" | string
-		tag:        *"24.21.0-alpine3.23" | string
+		tag:        *"26.15.1-alpine3.25" | string
 		digest:     *"" | string
 		pullPolicy: *"IfNotPresent" | "Always" | "Never"
 	}
