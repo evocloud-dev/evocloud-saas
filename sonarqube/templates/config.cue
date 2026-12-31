@@ -40,7 +40,7 @@ import (
 
 	image: timoniv1.#Image & {
 		repository: *"docker.io/library/sonarqube" | string
-		tag:        *"26.4.0.121862-community" | string
+		tag:        *"26.12.0.136340-community" | string
 		pullPolicy: *"IfNotPresent" | string
 		digest:     *"" | string
 	}
@@ -112,7 +112,7 @@ import (
 		}
 		image: timoniv1.#Image & {
 			repository: *"docker.io/library/postgres" | string
-			tag:        *"18.4-trixie" | string
+			tag:        *"18.7-trixie" | string
 			pullPolicy: *"IfNotPresent" | string
 			digest:     *"" | string
 		}
