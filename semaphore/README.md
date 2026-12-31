@@ -5,11 +5,11 @@
 [Semaphore](https://semaphoreui.com/) is a modern, open source alternative to Ansible Tower. It is a self-hosted web-based solution that allows you to create and manage Ansible projects, playbooks, and roles, while also providing a web interface for running and monitoring Ansible tasks.
 
 ## Application Information
-- **Version:** `2.19.17` (Chart `8.0.2`)
+- **Version:** `2.20.26` (Chart `8.0.2`)
 - **Official Website:** [https://semaphoreui.com/](https://semaphoreui.com/)
 - **Upstream Project:** [https://github.com/semaphoreui/semaphore](https://github.com/semaphoreui/semaphore)
 - **Container Base:**
-  - Semaphore Application: [docker.io/semaphoreui/semaphore](https://hub.docker.com/r/semaphoreui/semaphore) (`docker.io/semaphoreui/semaphore:v2.19.17@sha256:008dacd9f1adbd92e8a048f1786ae1dd9bed2a352aca2eb30b9837de5706e7f7`)
+  - Semaphore Application: [docker.io/semaphoreui/semaphore](https://hub.docker.com/r/semaphoreui/semaphore) (`docker.io/semaphoreui/semaphore:v2.20.26@sha256:354676eb4ccf7e0cf136a68bbe59d1bce1dce63d286af84cb212177eecb6e33e`)
   - CloudNativePG PostgreSQL: [ghcr.io/cloudnative-pg/postgresql](https://github.com/cloudnative-pg/postgres-containers) (`ghcr.io/cloudnative-pg/postgresql:16.15@sha256:34cd4159d07b3410a1b29da35072e2e927a0905e717a61afa3814624a2e8859a`)
   - PostgreSQL Readiness Wait InitContainer: `oci.trueforge.org/containerforge/postgresql-client:9.6.24@sha256:d40ff61568601b7032a7e6892ca08e55f772d24b32a053d1c0c6b45a2c01ae93`
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
@@ -131,8 +131,8 @@ timoni -n default delete semaphore
 | `metadata.labels` | `object` | `{}` | Additional labels applied to all module resources |
 | `metadata.annotations` | `object` | `{}` | Annotations applied to all module resources |
 | `image.repository` | `string` | `"docker.io/semaphoreui/semaphore"` | Container image repository |
-| `image.tag` | `string` | `"v2.19.17"` | Container image release tag |
-| `image.digest` | `string` | `"sha256:008dacd9f1adbd92e8a048f1786ae1dd9bed2a352aca2eb30b9837de5706e7f7"` | Container image SHA256 digest |
+| `image.tag` | `string` | `"v2.20.26"` | Container image release tag |
+| `image.digest` | `string` | `"sha256:354676eb4ccf7e0cf136a68bbe59d1bce1dce63d286af84cb212177eecb6e33e"` | Container image SHA256 digest |
 | `image.pullPolicy` | `string` | `"IfNotPresent"` | Kubernetes image pull policy |
 | `imagePullSecrets` | `list` | `[]` | Registry credentials for private mirrors |
 | `replicas` | `int` | `1` | Workload replica count |
@@ -200,6 +200,11 @@ timoni -n default delete semaphore
 - [Official Semaphore Documentation](https://docs.semaphoreui.com/)
 - [Semaphore GitHub Repository](https://github.com/semaphoreui/semaphore)
 - [Timoni Documentation](https://timoni.sh)
+
+## Changelog
+
+### 0.1.1 - 2026-12-31
+- **Changed:** Upgraded Semaphore container image from `v2.19.17` to `v2.20.26` (`docker.io/semaphoreui/semaphore:v2.20.26@sha256:354676eb4ccf7e0cf136a68bbe59d1bce1dce63d286af84cb212177eecb6e33e`).
 
 ## Kubesec Scan Scores
 

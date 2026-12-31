@@ -10,8 +10,8 @@ package main
 values: {
 	image: {
 		repository: "docker.io/semaphoreui/semaphore"
-		tag:        "v2.19.17"
-		digest:     "sha256:008dacd9f1adbd92e8a048f1786ae1dd9bed2a352aca2eb30b9837de5706e7f7"
+		tag:        "v2.20.26"
+		digest:     "sha256:354676eb4ccf7e0cf136a68bbe59d1bce1dce63d286af84cb212177eecb6e33e"
 		pullPolicy: "IfNotPresent"
 	}
 
@@ -203,7 +203,7 @@ values: {
 	// -- Gateway API HTTPRoute exposure to an existing Gateway.
 	gatewayAPI: {
 		// -- Enable this capability.
-		enabled: true
+		enabled: false
 		// -- GatewayClass name.
 		gatewayClassName: ""
 		// -- Route definitions with parentRefs, hostnames, rules, labels and annotations.
