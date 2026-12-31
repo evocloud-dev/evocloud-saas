@@ -129,7 +129,7 @@ values: {
 		fullnameOverride: ""
 		image: {
 			repository: "docker.io/library/postgres"
-			tag:        "18.6-trixie"
+			tag:        "18.7-trixie"
 			digest:     ""
 			pullPolicy: "IfNotPresent"
 		}
@@ -482,7 +482,7 @@ values: {
 	// -- Gateway API HTTPRoute exposure to an existing Gateway.
 	gatewayAPI: {
 		// -- Enable this capability.
-		enabled: true
+		enabled: false
 		// -- GatewayClass name.
 		gatewayClassName: ""
 		// -- Route definitions with parentRefs, hostnames, rules, labels and annotations.
