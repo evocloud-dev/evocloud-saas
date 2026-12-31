@@ -130,6 +130,9 @@ import (
 							if #config.postgresql.auth.password != null {
 								{name: "OPENPROJECT_DB_PASSWORD", value: #config.postgresql.auth.password}
 							},
+							if #config.postgresql.auth.password != null {
+								{name: "PGPASSWORD", value: #config.postgresql.auth.password}
+							},
 						]
 						if #config.dbInit.resources != _|_ {
 							resources: #config.dbInit.resources
@@ -173,6 +176,9 @@ import (
 						env: [
 							if #config.postgresql.auth.password != null {
 								{name: "OPENPROJECT_DB_PASSWORD", value: #config.postgresql.auth.password}
+							},
+							if #config.postgresql.auth.password != null {
+								{name: "PGPASSWORD", value: #config.postgresql.auth.password}
 							},
 						]
 						if #config.seederJob.resources != _|_ {

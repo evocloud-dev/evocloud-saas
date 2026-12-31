@@ -4,9 +4,9 @@
 [OpenProject](https://www.openproject.org/) is the leading open-source project management software, providing classical, agile, and hybrid project management tools, team collaboration, task tracking, Gantt charts, roadmapping, and document sharing with total data sovereignty.
 
 ## Application Information
-- **Version:** 0.1.2 (App: 17.8.0-slim)
+- **Version:** 0.1.3 (App: 18.0.3-slim)
 - **Upstream Project:** [https://github.com/opf/openproject](https://github.com/opf/openproject)
-- **Container Base:** [docker.io/openproject/openproject](https://hub.docker.com/r/openproject/openproject) (`docker.io/openproject/openproject:17.8.0-slim`), [docker.io/openproject/hocuspocus](https://hub.docker.com/r/openproject/hocuspocus) (`docker.io/openproject/hocuspocus:release-17.7-e4163f1c`), [docker.io/bitnamilegacy/postgresql](https://hub.docker.com/r/bitnamilegacy/postgresql) (`docker.io/bitnamilegacy/postgresql:15.4.0-debian-11-r45`), [docker.io/bitnamilegacy/memcached](https://hub.docker.com/r/bitnamilegacy/memcached) (`docker.io/bitnamilegacy/memcached:1.6.24-debian-12-r0`), [docker.io/library/postgres](https://hub.docker.com/_/postgres) (`docker.io/library/postgres:18`)
+- **Container Base:** [docker.io/openproject/openproject](https://hub.docker.com/r/openproject/openproject) (`docker.io/openproject/openproject:18.0.3-slim`), [docker.io/openproject/hocuspocus](https://hub.docker.com/r/openproject/hocuspocus) (`docker.io/openproject/hocuspocus:release-18.1-3b167170`), [docker.io/bitnamilegacy/postgresql](https://hub.docker.com/r/bitnamilegacy/postgresql) (`docker.io/bitnamilegacy/postgresql:15.4.0-debian-11-r45`), [docker.io/bitnamilegacy/memcached](https://hub.docker.com/r/bitnamilegacy/memcached) (`docker.io/bitnamilegacy/memcached:1.6.24-debian-12-r0`), [docker.io/library/postgres](https://hub.docker.com/_/postgres) (`docker.io/library/postgres:18`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
 ## Components
@@ -72,7 +72,7 @@ timoni -n default delete openproject
 | `fullnameOverride` | string | `""` | Override the full release name used in resource naming |
 | `image.registry` | string | `"docker.io"` | OpenProject container image registry |
 | `image.repository` | string | `"openproject/openproject"` | OpenProject container image repository |
-| `image.tag` | string | `"17.8.0-slim"` | OpenProject container image tag |
+| `image.tag` | string | `"18.0.3-slim"` | OpenProject container image tag |
 | `image.imagePullPolicy` | string | `"Always"` | Kubernetes image pull policy |
 | `replicaCount` | int | `1` | Number of web replicas |
 | `serviceAccount.create` | bool | `true` | Create dedicated ServiceAccount |
@@ -99,7 +99,7 @@ timoni -n default delete openproject
 | `openproject.secretKeyBase` | string | `"OVERWRITE_ME"` | Secret key used for signing cookies and tokens |
 | `hocuspocus.enabled` | bool | `true` | Enable Hocuspocus real-time collaboration server |
 | `hocuspocus.image.repository` | string | `"docker.io/openproject/hocuspocus"` | Hocuspocus container image repository |
-| `hocuspocus.image.tag` | string | `"release-17.7-e4163f1c"` | Hocuspocus container image tag |
+| `hocuspocus.image.tag` | string | `"release-18.1-3b167170"` | Hocuspocus container image tag |
 | `hocuspocus.service.port` | int | `1234` | Port exposed by Hocuspocus Service |
 | `ingress.enabled` | bool | `false` | Enable Ingress routing for web and Hocuspocus WebSocket |
 | `ingress.host` | string | `"openproject.local"` | Hostname for Ingress routing |
@@ -140,6 +140,12 @@ values: {
 - [Official OpenProject Repository](https://github.com/opf/openproject)
 - [OpenProject Documentation](https://www.openproject.org/docs/)
 - [Timoni Documentation](https://timoni.sh)
+
+## Changelog
+
+### 0.1.3 - 2026-12-31
+- **Changed:** Upgraded OpenProject container image from `17.8.0-slim` to `18.0.3-slim` (`docker.io/openproject/openproject:18.0.3-slim`).
+- **Changed:** Upgraded Hocuspocus container image from `release-17.7-e4163f1c` to `release-18.1-3b167170` (`docker.io/openproject/hocuspocus:release-18.1-3b167170`).
 
 ## Kubesec Scan Scores
 

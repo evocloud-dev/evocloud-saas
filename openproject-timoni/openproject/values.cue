@@ -102,7 +102,7 @@ values: {
 		registry:        "docker.io"
 		repository:      "openproject/openproject"
 		imagePullPolicy: "Always"
-		tag:             "17.8.0-slim"
+		tag:             "18.0.3-slim"
 	}
 
 	imagePullSecrets: []
@@ -233,7 +233,7 @@ values: {
 		image: {
 			repository: "docker.io/openproject/hocuspocus"
 			imagePullPolicy: "Always"
-			tag: "release-17.7-e4163f1c"
+			tag: "release-18.1-3b167170"
 	
 		}
 		strategy: type: "Recreate"
