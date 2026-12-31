@@ -11,7 +11,7 @@ values: {
 	image: {
 		repository: "codeberg.org/readeck/readeck"
 		pullPolicy: "IfNotPresent"
-		tag:        "0.23.5"
+		tag:        "0.23.6"
 	}
 
 	resources: {
