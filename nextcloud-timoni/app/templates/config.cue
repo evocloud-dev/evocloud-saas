@@ -176,7 +176,7 @@ import (
 		privileged:               false
 		capabilities: {
 			drop: ["ALL"]
-			add: ["CHOWN", "SETUID", "SETGID", "DAC_OVERRIDE", "NET_BIND_SERVICE"]
+			add: ["CHOWN", "FOWNER", "SETUID", "SETGID", "DAC_OVERRIDE", "NET_BIND_SERVICE"]
 		}
 	}
 
@@ -221,7 +221,7 @@ import (
 		image: timoniv1.#Image & {
 			reference:  *"docker.io/xperimental/nextcloud-exporter:0.8.0" | string
 			repository: *"xperimental/nextcloud-exporter" | string
-			tag:        *"0.9.1" | string
+			tag:        *"0.9.2" | string
 			digest:     *"" | string
 		}
 		server:       *"" | string
@@ -267,7 +267,7 @@ import (
 		enabled:      *false | bool
 		replicaCount: *1 | int & >0
 		image: timoniv1.#Image & {
-			reference:  *"docker.io/nextcloud/aio-imaginary:20260825_084538" | string
+			reference:  *"docker.io/nextcloud/aio-imaginary:20261218_164617" | string
 			repository: *"nextcloud/aio-imaginary" | string
 			tag:        *"latest" | string
 			digest:     *"" | string

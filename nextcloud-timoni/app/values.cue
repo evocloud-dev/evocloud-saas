@@ -5,7 +5,7 @@ values: {
 	image: {
 		repository: "docker.io/library/nextcloud"
 		digest:     ""
-		tag:        "34.0.3-apache"
+		tag:        "35.0.4-apache"
 		pullPolicy: "IfNotPresent"
 	}
 
@@ -299,7 +299,7 @@ values: {
 		replicaCount: 1
 		image: {
 			repository: "xperimental/nextcloud-exporter"
-			tag:        "0.9.1"
+			tag:        "0.9.2"
 			digest:     ""
 			pullPolicy: "IfNotPresent"
 		}
@@ -337,7 +337,7 @@ values: {
 		replicaCount: 1
 		image: {
 			repository: "nextcloud/aio-imaginary"
-			tag:        "20260825_084538"
+			tag:        "20261218_164617"
 			digest:     ""
 			pullPolicy: "IfNotPresent"
 		}

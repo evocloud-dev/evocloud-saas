@@ -4,9 +4,9 @@
 [Nextcloud](https://nextcloud.com/) is an open-source, on-premises content collaboration platform that provides file storage, synchronization, real-time document editing, communication, and groupware capabilities while maintaining complete data sovereignty and enterprise security.
 
 ## Application Information
-- **Version:** 0.1.2 (App: 34.0.3-apache)
+- **Version:** 0.1.3 (App: 35.0.4-apache)
 - **Upstream Project:** [https://github.com/nextcloud/server](https://github.com/nextcloud/server)
-- **Container Base:** [docker.io/library/nextcloud](https://hub.docker.com/_/nextcloud) (`docker.io/library/nextcloud:34.0.3-apache`), [docker.io/library/postgres](https://hub.docker.com/_/postgres) (`docker.io/library/postgres:18`), [docker.io/valkey/valkey](https://hub.docker.com/r/valkey/valkey) (`docker.io/valkey/valkey:9.1.2-alpine`)
+- **Container Base:** [docker.io/library/nextcloud](https://hub.docker.com/_/nextcloud) (`docker.io/library/nextcloud:35.0.4-apache`), [docker.io/library/postgres](https://hub.docker.com/_/postgres) (`docker.io/library/postgres:18`), [docker.io/valkey/valkey](https://hub.docker.com/r/valkey/valkey) (`docker.io/valkey/valkey:9.1.2-alpine`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
 ## Components
@@ -68,7 +68,7 @@ timoni -n default delete nextcloud
 | `nameOverride` | string | `""` | Override the chart name used in resource naming |
 | `fullnameOverride` | string | `""` | Override the full release name used in resource naming |
 | `image.repository` | string | `"docker.io/library/nextcloud"` | Nextcloud container image repository |
-| `image.tag` | string | `"34.0.3-apache"` | Nextcloud container image tag |
+| `image.tag` | string | `"35.0.4-apache"` | Nextcloud container image tag |
 | `image.pullPolicy` | string | `"IfNotPresent"` | Kubernetes image pull policy |
 | `nextcloud.host` | string | `"nextcloud.kube.home"` | Primary hostname for Nextcloud instance |
 | `nextcloud.containerPort` | int | `80` | Container port for Nextcloud web server |
@@ -144,6 +144,13 @@ values: {
 - [Official Nextcloud Server Repository](https://github.com/nextcloud/server)
 - [Nextcloud Documentation](https://docs.nextcloud.com/)
 - [Timoni Documentation](https://timoni.sh)
+
+## Changelog
+
+### 0.1.3 - 2026-12-30
+- **Changed:** Upgraded Nextcloud container image from `34.0.3-apache` to `35.0.4-apache` (`docker.io/library/nextcloud:35.0.4-apache`).
+- **Changed:** Upgraded Nextcloud Prometheus exporter image from `0.9.1` to `0.9.2` (`xperimental/nextcloud-exporter:0.9.2`).
+- **Changed:** Upgraded Imaginary image from `20260825_084538` to `20261218_164617` (`nextcloud/aio-imaginary:20261218_164617`).
 
 ## Kubesec Scan Scores
 
