@@ -23,8 +23,8 @@ import (
 	// Image mirroring values.yaml
 	image: timoniv1.#Image & {
 		repository: *"docker.io/nocodb/nocodb" | string
-		tag:        *"0.301.5" | string
-		digest:     *"sha256:d9516f0bf546fd6c78a382ab0657626c683fca7aaafdbbe53c66baf15df7fc0d" | string
+		tag:        *"2026.12.2" | string
+		digest:     *"sha256:1944ae00bfc49640bf4d8e7c262f340852467fb2188ef3c8c324530f5d81e9bf" | string
 		pullPolicy: *"IfNotPresent" | string
 	}
 

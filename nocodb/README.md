@@ -4,13 +4,13 @@
 [NocoDB](https://nocodb.com/) is an open-source No-Code database platform that transforms any relational database (PostgreSQL, MySQL, SQL Server, SQLite) into an interactive, smart spreadsheet. It serves as a self-hosted alternative to Airtable, allowing teams to collaborate on relational data, create grid, gallery, kanban, and form views, generate REST and GraphQL APIs automatically, and integrate workflows without writing code.
 
 ## Application Information
-- **Version:** 0.301.5
+- **Version:** 2026.12.2
 - **Upstream Project:** [https://github.com/nocodb/nocodb](https://github.com/nocodb/nocodb)
-- **Container Base:** [docker.io/nocodb/nocodb](https://hub.docker.com/r/nocodb/nocodb) (`docker.io/nocodb/nocodb:0.301.5@sha256:d9516f0bf546fd6c78a382ab0657626c683fca7aaafdbbe53c66baf15df7fc0d`)
+- **Container Base:** [docker.io/nocodb/nocodb](https://hub.docker.com/r/nocodb/nocodb) (`docker.io/nocodb/nocodb:2026.12.2@sha256:1944ae00bfc49640bf4d8e7c262f340852467fb2188ef3c8c324530f5d81e9bf`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
 ## Components
-- **NocoDB Server (`nocodb`):** Primary web and API server running `docker.io/nocodb/nocodb:0.301.5` on container port 10226, exposed via ClusterIP Service on port 10226. Includes database-readiness init containers (`nocodb-system-cnpg-wait` and `nocodb-system-redis-wait`).
+- **NocoDB Server (`nocodb`):** Primary web and API server running `docker.io/nocodb/nocodb:2026.12.2` on container port 10226, exposed via ClusterIP Service on port 10226. Includes database-readiness init containers (`nocodb-system-cnpg-wait` and `nocodb-system-redis-wait`).
 - **Redis / Valkey Cache (`nocodb-redis`):** High-performance cache StatefulSet running `docker.io/bitnamisecure/valkey:latest` on port 6379 with automated health scripts (`ping_liveness_local.sh`, `ping_readiness_local.sh`), exposed via ClusterIP Service on port 6379.
 - **CloudNativePG PostgreSQL Cluster (`nocodb-cnpg-main`):** High-availability PostgreSQL 16 cluster (`postgresql.cnpg.io/v1`) running `ghcr.io/cloudnative-pg/postgresql:16.15` with 2 instances, automated switchover/failover, and dedicated PVC storage.
 - **Persistent Storage (`nocodb-data`):** Dedicated PersistentVolumeClaim mounted at `/usr/app/data` (`100Gi`, ReadWriteOnce) for local file attachments, uploads, and runtime storage.
@@ -88,8 +88,8 @@ timoni -n default delete nocodb
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `image.repository` | string | `"docker.io/nocodb/nocodb"` | Container image repository |
-| `image.tag` | string | `"0.301.5"` | Container image tag |
-| `image.digest` | string | `"sha256:d9516f0bf546fd6c78a382ab0657626c683fca7aaafdbbe53c66baf15df7fc0d"` | Container image SHA256 digest |
+| `image.tag` | string | `"2026.12.2"` | Container image tag |
+| `image.digest` | string | `"sha256:1944ae00bfc49640bf4d8e7c262f340852467fb2188ef3c8c324530f5d81e9bf"` | Container image SHA256 digest |
 | `image.pullPolicy` | string | `"IfNotPresent"` | Container image pull policy |
 | `replicas` | int | `1` | Number of pod replicas |
 | `revisionHistoryLimit` | int | `3` | Number of revision history limits to retain |
@@ -182,6 +182,11 @@ values: {
 - [NocoDB Documentation](https://docs.nocodb.com/)
 - [CloudNativePG Documentation](https://cloudnative-pg.io/)
 - [Timoni Documentation](https://timoni.sh)
+
+## Changelog
+
+### 0.1.1 - 2026-12-30
+- **Changed:** Upgraded NocoDB container image from `0.301.5` to `2026.12.2` (`docker.io/nocodb/nocodb:2026.12.2@sha256:1944ae00bfc49640bf4d8e7c262f340852467fb2188ef3c8c324530f5d81e9bf`).
 
 ## Kubesec Scan Scores
 
