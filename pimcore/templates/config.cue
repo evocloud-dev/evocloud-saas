@@ -48,8 +48,8 @@ import (
 		instanceIdentifier: *"pimcore-evocms-0.1" | string
 		productKey: *"" | string
 		encryptionSecret: *"def00000acb380da2a08598936351dd70af63d1b6867b5eb6edbe955a9ff0a5e2189265b8c0a1efa056abffa277b50fe02977c7e49ef9942b17df2ee2ab0abb66ca7f469" | string
-		databaseURL: *"mysql://pimcore:ChangeMe123!@mysql-mariadb.pimcore.svc.cluster.local:3306/pimcore?serverVersion=mariadb-11.4" | string
-		redisServer: *"redis-master.pimcore.svc.cluster.local" | string
+		databaseURL: *"mysql://pimcore:ChangeMe123!@mysql-mariadb:3306/pimcore?serverVersion=mariadb-11.4" | string
+		redisServer: *"redis-master" | string
 		redisPassword: *"ChangeMe123!" | string
 		createProject: *"pimcore/skeleton" | string
 		installProfile: *"App\\Installer\\SkeletonProfile" | string
@@ -58,7 +58,7 @@ import (
 		db: {
 			name: *"pimcore" | string
 			root_password: *"root" | string
-			host: *"mysql-mariadb.pimcore.svc.cluster.local" | string
+			host: *"mysql-mariadb" | string
 			port: *3306 | int
 			username: *"pimcore" | string
 			password: *"ChangeMe123!" | string
@@ -445,7 +445,7 @@ import (
 	}
 
 	opensearch: {
-		image:                 *"opensearchproject/opensearch:2.19.6" | string
+		image:                 *"opensearchproject/opensearch:2.19.9" | string
 		initialAdminPassword:  *"ChangeMe123!" | string
 		disableSecurityPlugin: *true | bool
 	}

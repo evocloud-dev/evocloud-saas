@@ -20,7 +20,7 @@ values: {
 		instanceIdentifier: "pimcore-evocms-0.1"
 		productKey: "eyJwYXlsb2FkIjoie1wiaWRcIjpcIjRlNDU1ZGY0YmU2YzI2NzlhNDhkYzE1M2VhNTZlYmZkNGMxZjVkZmNlY2UwYzRhZjc1NjI3MDkyZWE5YWZjOWFcIixcInRpbWVzdGFtcFwiOjE3ODUyNDk1ODZ9Iiwic2lnbmF0dXJlIjoiTUVZQ0lRRGViXC9lS2tkeUliem9jUUlQS1VaOEhEMkhUSksycXpyVXBEUytRNGIzODBnSWhBSzBnZWVhOWlvZTdGYmRtZlM2elh3XC82Mm9VcDNTcUtyYStWdStMT1VUMFkifQ=="
 		encryptionSecret: "def00000acb380da2a08598936351dd70af63d1b6867b5eb6edbe955a9ff0a5e2189265b8c0a1efa056abffa277b50fe02977c7e49ef9942b17df2ee2ab0abb66ca7f469"
-		redisServer: "redis-master.pimcore.svc.cluster.local"
+		redisServer: "redis-master"
 		redisPassword: "ChangeMe123!"
 		createProject: "pimcore/skeleton"
 		username: "admin"
@@ -28,7 +28,7 @@ values: {
 		db: {
 			name: "pimcore"
 			root_password: "root"
-			host: "mysql-mariadb.pimcore.svc.cluster.local"
+			host: "mysql-mariadb"
 			port: 3306
 			username: "pimcore"
 			password: "ChangeMe123!"
@@ -548,7 +548,7 @@ values: {
 		}
 	}
 	opensearch: {
-		image: "opensearchproject/opensearch:2.19.6"
+		image: "opensearchproject/opensearch:2.19.9"
 		initialAdminPassword: "ChangeMe123!"
 		disableSecurityPlugin: true
 	}

@@ -9,7 +9,7 @@ import (
 )
 module: {
 	name: "evo-pimcore"
-	version: "1.0.1"
+	version: "1.0.2"
 }
 
 // Define the schema for the user-supplied values.

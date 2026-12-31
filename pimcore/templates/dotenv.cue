@@ -70,7 +70,8 @@ import (
 		PIMCORE_ADMIN_PASSWORD:                #config.pimcore.password
 		REDIS_SERVER:                          #config.pimcore.redisServer
 		REDIS_PASSWORD:                        #config.pimcore.redisPassword
-		REDIS_DSN:                             "redis://\(#config.pimcore.redisPassword)@\(#config.pimcore.redisServer)"
+		REDIS_DSN:                             "redis://:\(#config.pimcore.redisPassword)@\(#config.pimcore.redisServer):6379/0"
+		REDIS_URL:                             "redis://:\(#config.pimcore.redisPassword)@\(#config.pimcore.redisServer):6379/0"
 
 		if #config.s3.enabled {
 			S3_STORAGE_KEY:    #config.s3.key

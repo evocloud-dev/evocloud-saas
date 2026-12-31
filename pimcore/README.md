@@ -6,7 +6,7 @@
 
 ## Application Information
 
-- **Version:** 1.0.1
+- **Version:** 1.0.2
 - **Upstream Project:** [https://github.com/pimcore/pimcore](https://github.com/pimcore/pimcore)
 - **Container Base:**
   - Pimcore PHP: [docker.io/pimcore/pimcore](https://hub.docker.com/r/pimcore/pimcore) (`pimcore/pimcore:php8.5-latest`)
@@ -16,7 +16,7 @@
   - Mercure Hub: [docker.io/dunglas/mercure](https://hub.docker.com/r/dunglas/mercure) (`dunglas/mercure:latest`)
   - MariaDB Database: [docker.io/library/mariadb](https://hub.docker.com/_/mariadb) (`mariadb:11.4`)
   - Redis Cache & Sessions: [docker.io/library/redis](https://hub.docker.com/_/redis) (`redis:8.8-alpine`)
-  - OpenSearch Search Engine: [docker.io/opensearchproject/opensearch](https://hub.docker.com/r/opensearchproject/opensearch) (`opensearchproject/opensearch:2.19.6`)
+  - OpenSearch Search Engine: [docker.io/opensearchproject/opensearch](https://hub.docker.com/r/opensearchproject/opensearch) (`opensearchproject/opensearch:2.19.9`)
   - RabbitMQ Message Broker: [docker.io/library/rabbitmq](https://hub.docker.com/_/rabbitmq) (`rabbitmq:4-management`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
@@ -38,6 +38,9 @@
 
 - Kubernetes cluster v1.20+ (recommended v1.26+)
 - [Timoni CLI](https://timoni.sh) v0.17+ installed locally
+
+> [!NOTE]
+> **Accessing the Admin UI (Pimcore Studio):** Pimcore now uses Pimcore Studio instead of `/admin`. After port-forwarding the Nginx service (`kubectl port-forward svc/<instance>-nginx 8080:80 -n <namespace>`), open `http://localhost:8080/pimcore-studio/` (or `http://localhost:8080/pimcore-studio/login`) and sign in with the configured `pimcore.username` / `pimcore.password` (default: `admin` / `ChangeMe123!`).
 
 ## Install
 
@@ -132,7 +135,7 @@ timoni -n default delete pimcore
 | `mysql.image.tag` | string | `11.4` | Container image tag for MariaDB |
 | `redis.replicas` | int | `1` | Replicas for Redis StatefulSet |
 | `redis.image.tag` | string | `8.8-alpine` | Container image tag for Redis |
-| `opensearch.image` | string | `opensearchproject/opensearch:2.19.6` | Image for OpenSearch StatefulSet |
+| `opensearch.image` | string | `opensearchproject/opensearch:2.19.9` | Image for OpenSearch StatefulSet |
 | `rabbitmq.image` | string | `rabbitmq:4-management` | Image for RabbitMQ StatefulSet |
 | `pvc.data.storage` | string | `10Gi` | Storage size for Pimcore persistent data volume |
 | `pvc.mysql.storage` | string | `8Gi` | Storage size for MariaDB persistent data volume |
@@ -174,6 +177,12 @@ values: {
 - [Official Pimcore Repository](https://github.com/pimcore/pimcore)
 - [Pimcore Documentation](https://docs.pimcore.com/)
 - [Timoni Documentation](https://timoni.sh)
+
+## Changelog
+
+### 1.0.2 - 2026-12-31
+- **Changed:** Upgraded OpenSearch container image from `2.19.6` to `2.19.9` (`opensearchproject/opensearch:2.19.9`).
+- **Fixed:** Added `REDIS_URL` to `dotenv` Secret for Pimcore Skeleton compatibility and replaced hardcoded `.pimcore.svc.cluster.local` Redis/MariaDB hostnames with namespace-local service names (`redis-master`, `mysql-mariadb`).
 
 ## Kubesec Scan Scores
 
