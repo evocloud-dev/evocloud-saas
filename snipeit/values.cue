@@ -21,7 +21,7 @@ values: {
 	image: {
 		repository: "snipe/snipe-it"
 		pullPolicy: "IfNotPresent"
-		tag:        "v8.8.3"
+		tag:        "v8.8.7"
 	}
 
 	service: {
@@ -57,7 +57,7 @@ values: {
 	mysql: {
 		enabled:       true
 		image:  "mysql"
-		imageTag:        "9.7.2"
+		imageTag:        "9.7.4"
 		imagePullPolicy: "IfNotPresent" 
 		mysqlUser:     "snipeit"
 		mysqlPassword: "snipeit"
