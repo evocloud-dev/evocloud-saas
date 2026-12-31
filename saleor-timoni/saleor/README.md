@@ -4,23 +4,23 @@
 [Saleor](https://saleor.io/) is an open-source, headless, composable e-commerce platform built on Python (Django), GraphQL, and React. It delivers ultra-fast shopping experiences with a flexible API-first architecture, multi-channel and multi-currency capabilities, headless checkout, and an extensible modern dashboard.
 
 ## Application Information
-- **Version:** 3.23.31 (Dashboard: 3.23.32)
+- **Version:** 3.23.56 (Dashboard: 3.23.47)
 - **Official Website:** [https://saleor.io/](https://saleor.io/)
 - **Upstream Project:** [https://github.com/saleor/saleor](https://github.com/saleor/saleor)
 - **Container Base:**
-  - Core API: [ghcr.io/saleor/saleor](https://github.com/saleor/saleor/pkgs/container/saleor) (`ghcr.io/saleor/saleor:3.23.31`)
-  - Dashboard: [ghcr.io/saleor/saleor-dashboard](https://github.com/saleor/saleor-dashboard/pkgs/container/saleor-dashboard) (`ghcr.io/saleor/saleor-dashboard:3.23.32`)
+  - Core API: [ghcr.io/saleor/saleor](https://github.com/saleor/saleor/pkgs/container/saleor) (`ghcr.io/saleor/saleor:3.23.56`)
+  - Dashboard: [ghcr.io/saleor/saleor-dashboard](https://github.com/saleor/saleor-dashboard/pkgs/container/saleor-dashboard) (`ghcr.io/saleor/saleor-dashboard:3.23.47`)
   - PostgreSQL Database: [docker.io/library/postgres](https://hub.docker.com/_/postgres) (`postgres:18-alpine`)
-  - Valkey / Redis Cache: [docker.io/valkey/valkey](https://hub.docker.com/r/valkey/valkey) (`valkey/valkey:9.0-alpine`)
+  - Valkey / Redis Cache: [docker.io/valkey/valkey](https://hub.docker.com/r/valkey/valkey) (`valkey/valkey:9.2-alpine`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
 ## Components
-- **Saleor Core API (`sa-api`):** Primary Django/GraphQL backend application server (`ghcr.io/saleor/saleor:3.23.31`) handling catalog, checkout, orders, payments, webhooks, and GraphQL queries on container port 8000.
-- **Saleor Dashboard (`sa-dashboard`):** Modern React/TypeScript administrative frontend (`ghcr.io/saleor/saleor-dashboard:3.23.32`) on container port 8080 (served via ClusterIP port 80).
+- **Saleor Core API (`sa-api`):** Primary Django/GraphQL backend application server (`ghcr.io/saleor/saleor:3.23.56`) handling catalog, checkout, orders, payments, webhooks, and GraphQL queries on container port 8000.
+- **Saleor Dashboard (`sa-dashboard`):** Modern React/TypeScript administrative frontend (`ghcr.io/saleor/saleor-dashboard:3.23.47`) on container port 8080 (served via ClusterIP port 80).
 - **Celery Worker (`sa-worker`):** Asynchronous background worker processing queue tasks, order emails, webhook deliveries, and analytics.
 - **Celery Beat Scheduler (`sa-celery-beat`):** StatefulSet periodic task scheduler managing database-backed schedules, stock synchronization, and maintenance jobs.
 - **PostgreSQL Database (`sa-postgresql`):** Dedicated relational database StatefulSet (`postgres:18-alpine`) managing products, transactions, users, and metadata with persistent storage (`8Gi`).
-- **Valkey / Redis Cache (`sa-redis-master`):** In-memory key-value store and Celery broker StatefulSet (`valkey/valkey:9.0-alpine`) providing caching and fast asynchronous queue processing.
+- **Valkey / Redis Cache (`sa-redis-master`):** In-memory key-value store and Celery broker StatefulSet (`valkey/valkey:9.2-alpine`) providing caching and fast asynchronous queue processing.
 - **Database Migration Job (`migration-job`):** Automated bootstrapping job running Django database migrations on deploy/upgrade.
 - **Persistent Storage Volumes:** Dedicated PersistentVolumeClaims for local media uploads (`media-pvc`), database persistence, and Redis dumps.
 - **Kubernetes Services:** Dedicated ClusterIP services for API (`sa-api`), Dashboard (`sa-dashboard`), PostgreSQL (`sa-postgresql`), and Valkey/Redis (`sa-redis-master`).
@@ -95,7 +95,7 @@ timoni -n default delete saleor
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `global.image.repository` | string | `ghcr.io/saleor/saleor` | Container image repository for Saleor API |
-| `global.image.tag` | string | `3.23.31` | Container image tag for Saleor API |
+| `global.image.tag` | string | `3.23.56` | Container image tag for Saleor API |
 | `global.secretKey` | string | `""` | Django cryptographic secret key |
 | `global.storageClass` | string | `""` | StorageClass for persistent volume claims |
 | `persistence.enabled` | bool | `true` | Enable persistent storage for local media files |
@@ -107,7 +107,7 @@ timoni -n default delete saleor
 | `api.resources.requests.memory` | string | `512Mi` | Memory request for API server |
 | `dashboard.enabled` | bool | `true` | Deploy Saleor Dashboard frontend |
 | `dashboard.image.repository` | string | `ghcr.io/saleor/saleor-dashboard` | Dashboard container image repository |
-| `dashboard.image.tag` | string | `3.23.32` | Dashboard container image tag |
+| `dashboard.image.tag` | string | `3.23.47` | Dashboard container image tag |
 | `dashboard.service.port` | int | `80` | Service port for Dashboard |
 | `worker.enabled` | bool | `true` | Deploy Celery background worker |
 | `worker.replicaCount` | int | `1` | Number of worker replicas |
@@ -118,7 +118,7 @@ timoni -n default delete saleor
 | `postgresql.primary.persistence.size` | string | `8Gi` | PostgreSQL data storage size |
 | `redis.enabled` | bool | `true` | Deploy internal Valkey/Redis StatefulSet |
 | `redis.image.repository` | string | `valkey/valkey` | Valkey container image |
-| `redis.image.tag` | string | `9.0-alpine` | Valkey version tag |
+| `redis.image.tag` | string | `9.2-alpine` | Valkey version tag |
 | `redis.master.persistence.size` | string | `8Gi` | Valkey persistent volume size |
 | `ingress.enabled` | bool | `false` | Enable Kubernetes Ingress resource |
 | `podSecurityContext.runAsNonRoot` | bool | `true` | Enforce running pods as non-root user |
@@ -153,6 +153,13 @@ values: {
 - [Official Saleor Repository](https://github.com/saleor/saleor)
 - [Saleor Documentation](https://docs.saleor.io/)
 - [Timoni Documentation](https://timoni.sh)
+
+## Changelog
+
+### 0.1.3 - 2026-12-31
+- **Changed:** Upgraded Saleor Core API container image from `3.23.31` to `3.23.56` (`ghcr.io/saleor/saleor:3.23.56`).
+- **Changed:** Upgraded Saleor Dashboard container image from `3.23.32` to `3.23.47` (`ghcr.io/saleor/saleor-dashboard:3.23.47`).
+- **Changed:** Upgraded Valkey container image from `9.0-alpine` to `9.2-alpine` (`valkey/valkey:9.2-alpine`).
 
 ## Kubesec Scan Scores
 

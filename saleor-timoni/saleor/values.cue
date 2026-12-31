@@ -12,7 +12,7 @@ values: {
 		celeryRedisUrl:   ""
 		image: {
 			repository: "ghcr.io/saleor/saleor"
-			tag:        "3.23.31"
+			tag:        "3.23.56"
 			pullPolicy: "IfNotPresent"
 		}
 		database: {
@@ -104,7 +104,7 @@ values: {
 		replicaCount: 1
 		image: {
 			repository: "ghcr.io/saleor/saleor-dashboard"
-			tag:        "3.23.32"
+			tag:        "3.23.47"
 			pullPolicy: "IfNotPresent"
 		}
 		appsMarketplaceApiUrl: "https://apps.saleor.io/api/v2/saleor-apps"
@@ -308,7 +308,7 @@ values: {
 		architecture: "standalone"
 		image: {
 			repository: "valkey/valkey"
-			tag:        "9.0-alpine"
+			tag:        "9.2-alpine"
 			pullPolicy: "IfNotPresent"
 		}
 		podSecurityContext: {
