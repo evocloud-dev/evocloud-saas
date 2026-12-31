@@ -37,7 +37,7 @@ import (
 		extraSecrets: {[string]: string} | *{}
 		image: {
 			repository: string | *"ghcr.io/saleor/saleor"
-			tag:        string | *"3.23.31"
+			tag:        string | *"3.23.56"
 			pullPolicy: "Always" | "IfNotPresent" | "Never" | *"IfNotPresent"
 		}
 		database: {
@@ -126,7 +126,7 @@ import (
 		replicaCount: int & >0 | *1
 		image: {
 			repository: string | *"ghcr.io/saleor/saleor-dashboard"
-			tag:        string | *"3.23.32"
+			tag:        string | *"3.23.47"
 			pullPolicy: "Always" | "IfNotPresent" | "Never" | *"IfNotPresent"
 		}
 		appsMarketplaceApiUrl: string | *"https://apps.saleor.io/api/v2/saleor-apps"
@@ -322,7 +322,7 @@ import (
 		architecture: "standalone" | "replication" | *"standalone"
 		image: {
 			repository: string | *"valkey/valkey"
-			tag:        string | *"9.0-alpine"
+			tag:        string | *"9.2-alpine"
 			pullPolicy: "Always" | "IfNotPresent" | "Never" | *"IfNotPresent"
 			command: [...string] | *["valkey-server"]
 			args: [...string] | *["--requirepass", "$(REDIS_PASSWORD)"]
