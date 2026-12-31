@@ -24,7 +24,7 @@ import (
 
 	image: timoniv1.#Image & {
 		repository: *"docker.io/langflowai/langflow" | string
-		tag:        *"1.13.2" | string
+		tag:        *"1.14.1" | string
 		pullPolicy: *"IfNotPresent" | string
 	}
 
