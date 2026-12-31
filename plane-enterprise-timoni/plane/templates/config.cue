@@ -25,7 +25,7 @@ import (
 
 	#namespace: metadata.namespace
 
-	planeVersion: string | *"v2.5.3"
+	planeVersion: string | *"v4.3.0"
 
 	dockerRegistry: {
 		enabled: bool | *false
@@ -145,7 +145,7 @@ import (
 		}
 		rabbitmq: #ServiceConfig & {
 			local_setup: bool | *true
-			image:       *"rabbitmq:3.13.6-management-alpine" | string
+			image:       *"rabbitmq:4.4.2-management-alpine" | string
 			servicePort: int | *5672
 			managementPort: int | *15672
 			volumeSize:  string | *"100Mi"
@@ -165,7 +165,7 @@ import (
 		}
 		opensearch: #ServiceConfig & {
 			local_setup: bool | *true
-			image:       *"opensearchproject/opensearch:3.3.2" | string
+			image:       *"opensearchproject/opensearch:3.9.0" | string
 			servicePort: int | *9200
 			volumeSize:  string | *"5Gi"
 			pullPolicy: *"IfNotPresent" | string
@@ -206,7 +206,7 @@ import (
 		}
 		iframely: #ServiceConfig & {
 			enabled:   bool | *false
-			image:     *"artifacts.plane.so/makeplane/iframely:v1.2.0" | string
+			image:     *"artifacts.plane.so/makeplane/iframely:v2.5.10" | string
 			pullPolicy: *"Always" | string
 			memoryLimit?:    string
 			cpuLimit?:       string

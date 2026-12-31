@@ -1,7 +1,7 @@
 package main
 
 values: {
-	planeVersion: "v2.6.3"
+	planeVersion: "v4.3.0"
 	
 
 dockerRegistry: {
@@ -104,7 +104,7 @@ services: {
 
 	rabbitmq: {
 		local_setup:           true
-		image:                 "rabbitmq:4.3.5-management-alpine"
+		image:                 "rabbitmq:4.4.2-management-alpine"
 		servicePort:           5672
 		managementPort:        15672
 		volumeSize:            "100Mi"
@@ -126,7 +126,7 @@ services: {
 
 	opensearch: {
 		local_setup:       true
-		image:             "opensearchproject/opensearch:3.8.0"
+		image:             "opensearchproject/opensearch:3.9.0"
 		servicePort:       9200
 		volumeSize:        "5Gi"
 		pullPolicy:        "IfNotPresent"
@@ -174,7 +174,7 @@ services: {
 		cpuLimit:          "100m"
 		memoryRequest:     "32Mi"
 		cpuRequest:        "10m"
-		image:             "artifacts.plane.so/makeplane/iframely:v1.2.0"
+		image:             "artifacts.plane.so/makeplane/iframely:v2.5.10"
 		pullPolicy:        "Always"
 		assign_cluster_ip: false
 		nodeSelector:      {}

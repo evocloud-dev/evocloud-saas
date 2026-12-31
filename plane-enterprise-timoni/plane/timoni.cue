@@ -11,7 +11,7 @@ import (
 // Define the module metadata.
 module: {
 	name:    "evo-plane"
-	version: "0.1.2"
+	version: "0.1.3"
 }
 
 // Define the schema for the user-supplied values.
