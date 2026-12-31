@@ -5,11 +5,11 @@
 [Papra](https://papra.app/) is a minimalist, open-source, self-hosted document archiving and management platform designed for private individuals and organizations. Built as a single-writer Node.js application with embedded SQLite/libSQL database storage, a native persistent libSQL background task queue, optional envelope encryption for documents and local databases, S3-compatible object storage, protected loopback first-admin bootstrapping, External Secrets Operator integration, and Kubernetes Gateway API routing.
 
 ## Application Information
-- **Version:** `26.7.1`
+- **Version:** `26.8.0`
 - **Official Website:** [https://papra.app/](https://papra.app/)
 - **Upstream Project:** [https://github.com/papra-hq/papra](https://github.com/papra-hq/papra)
 - **Container Base:**
-  - Papra Application & Bootstrap InitContainer: [ghcr.io/papra-hq/papra](https://github.com/papra-hq/papra/pkgs/container/papra) (`ghcr.io/papra-hq/papra:26.7.1-rootless`)
+  - Papra Application & Bootstrap InitContainer: [ghcr.io/papra-hq/papra](https://github.com/papra-hq/papra/pkgs/container/papra) (`ghcr.io/papra-hq/papra:26.8.0-rootless`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
 ## Components
@@ -106,7 +106,7 @@ timoni -n default delete papra
 | `commonAnnotations` | `object` | `{}` | Common annotations added to all resources |
 | `replicaCount` | `int` | `1` | Single-writer replica count (strictly `1` with `Recreate` strategy) |
 | `image.repository` | `string` | `"ghcr.io/papra-hq/papra"` | Papra container image repository |
-| `image.tag` | `string` | `"26.7.1-rootless"` | Verified rootless image tag (mutable tags like `latest` are rejected) |
+| `image.tag` | `string` | `"26.8.0-rootless"` | Verified rootless image tag (mutable tags like `latest` are rejected) |
 | `image.digest` | `string` | `""` | Optional immutable OCI manifest digest |
 | `image.pullPolicy` | `string` | `"IfNotPresent"` | Kubernetes image pull policy |
 | `imagePullSecrets` | `list` | `[]` | Registry credentials for a private mirror |
@@ -198,6 +198,11 @@ timoni -n default delete papra
 - **Upstream Source Code:** [https://github.com/papra-hq/papra](https://github.com/papra-hq/papra)
 - **HelmForge Chart Docs:** [https://helmforge.dev/docs/charts/papra](https://helmforge.dev/docs/charts/papra)
 - **Timoni Documentation:** [https://timoni.sh/](https://timoni.sh/)
+
+## Changelog
+
+### 0.1.1 - 2026-12-31
+- Updated Papra image from `26.7.1-rootless` to `26.8.0-rootless`.
 
 ## Kubesec Scan Scores
 
