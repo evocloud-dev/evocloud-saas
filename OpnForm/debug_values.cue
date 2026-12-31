@@ -91,7 +91,7 @@ values: {
 		replicaCount: 1
 		image: {
 			repository: "nginx"
-			tag:        "1.31.10-alpine"
+			tag:        "1.31.11-alpine"
 			digest:     ""
 			pullPolicy: "IfNotPresent"
 		}
