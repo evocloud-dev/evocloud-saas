@@ -19,7 +19,7 @@
 - **Service (`opencut`):** Kubernetes Service exposing the OpenCut web application on port `80` (target port `3000`).
 - **Redis HTTP Bridge (`opencut-redis-http`):** Serverless Redis HTTP bridge (`docker.io/hiett/serverless-redis-http:0.0.10`) exposing an Upstash-compatible REST API on port `80` for `UPSTASH_REDIS_REST_*`.
 - **Redis HTTP Service (`opencut-redis-http`):** ClusterIP Service routing REST traffic to the Redis HTTP proxy.
-- **Bundled PostgreSQL (`opencut-postgresql`):** Bundled PostgreSQL database StatefulSet (`docker.io/library/postgres:18.6-trixie`) with persistent storage, headless service, and initialization ConfigMaps.
+- **Bundled PostgreSQL (`opencut-postgresql`):** Bundled PostgreSQL database StatefulSet (`docker.io/library/postgres:18.7-trixie`) with persistent storage, headless service, and initialization ConfigMaps.
 - **Bundled Redis (`opencut-redis`):** Bundled standalone/replication Redis StatefulSet (`docker.io/library/redis:8.10.2`) with persistent storage and client service.
 - **Secret (`opencut-app`):** Managed application Secret holding BetterAuth secrets, database URLs, and Redis REST tokens.
 - **ServiceAccount (`opencut`):** Dedicated unprivileged Kubernetes ServiceAccount with `automountServiceAccountToken: false`.
@@ -115,7 +115,7 @@ timoni -n default delete opencut
 | `postgresql.nameOverride` | `string` | `""` | PostgreSQL subchart name override |
 | `postgresql.fullnameOverride` | `string` | `""` | PostgreSQL subchart full name override |
 | `postgresql.image.repository` | `string` | `"docker.io/library/postgres"` | PostgreSQL image repository |
-| `postgresql.image.tag` | `string` | `"18.6-trixie"` | PostgreSQL image tag |
+| `postgresql.image.tag` | `string` | `"18.7-trixie"` | PostgreSQL image tag |
 | `postgresql.image.pullPolicy` | `string` | `"IfNotPresent"` | PostgreSQL image pull policy |
 | `postgresql.extraEnv` | `list` | `[...]` | Extra PostgreSQL environment variables (e.g. `POSTGRES_INITDB_ARGS`) |
 | `postgresql.architecture` | `string` | `"standalone"` | PostgreSQL architecture (`standalone` or `replication`) |
@@ -279,6 +279,13 @@ values: {
 - [OpenCut HelmForge Repository](https://github.com/helmforgedev/charts/tree/main/charts/opencut)
 - [HelmForge Documentation](https://helmforge.dev)
 - [Timoni Documentation](https://timoni.sh)
+
+---
+
+## Changelog
+
+### 0.1.1 - 2026-12-30
+- **Changed:** Upgraded PostgreSQL container image from `18.6-trixie` to `18.7-trixie` (`docker.io/library/postgres:18.7-trixie`).
 
 ---
 
