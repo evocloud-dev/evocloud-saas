@@ -16,7 +16,7 @@ values: {
 		image: {
 			repository: "docker.io/opensign/opensignserver"
 			tag:        "main"
-			digest:     "sha256:674fa8393122cb550d5c2fa4ddae5e13989387f27d63db98e6c23272849a551e"
+			digest:     "sha256:9ea5502a34abf73a1f592f16a6528fe5780ccfe0facbe6569cd60991276a7940"
 		}
 		replicas: 1
 		port:     8080
@@ -77,7 +77,7 @@ values: {
 		image: {
 			repository: "docker.io/opensign/opensign"
 			tag:        "main"
-			digest:     "sha256:093910c698c135e272a794ec1df81324c584b0c1011bb95da0c04ff22adb45ac"
+			digest:     "sha256:af9cb6173cdb40cba70f9608be33a032e37973f34996de0ca70777cef659c1dc"
 		}
 		replicas: 1
 		port:     3000
@@ -141,8 +141,8 @@ values: {
 		enabled: true
 		image: {
 			repository: "docker.io/library/mongo"
-			tag:        "9.0.8"
-			digest:     "sha256:20af90d0f14159e5532a4929608bc7cd9ecd718d3bae9d2f5457f4f0c509e3dc"
+			tag:        "9.0.9"
+			digest:     "sha256:798193aa1672bb8afd04afd2d1cca5db88e9f2f4a269215e984fbb9ecebcdee5"
 		}
 		port: 27017
 		resources: {
@@ -226,7 +226,7 @@ values: {
 		backoffLimit:               1
 		archivePrefix:              "opensign"
 		images: {
-			mongodb:  "docker.io/library/mongo:9.0.8"
+			mongodb:  "docker.io/library/mongo:9.0.9"
 			uploader: "docker.io/helmforge/mc:1.0.0"
 		}
 		resources: {
