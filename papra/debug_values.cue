@@ -16,7 +16,7 @@ values: {
 
 	image: {
 		repository: "ghcr.io/papra-hq/papra"
-		tag:        "26.7.1-rootless"
+		tag:        "26.8.0-rootless"
 		digest:     ""
 		pullPolicy: "IfNotPresent"
 	}

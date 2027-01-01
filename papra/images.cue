@@ -4,7 +4,7 @@ package main
 values: {
 	image: {
 		repository: *"ghcr.io/papra-hq/papra" | string
-		tag:        *"26.7.1-rootless" | string
+		tag:        *"26.8.0-rootless" | string
 		digest:     *"" | string
 	}
 }
