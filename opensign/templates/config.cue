@@ -44,7 +44,7 @@ import (
 		image: timoniv1.#Image & {
 			repository: *"docker.io/opensign/opensignserver" | string
 			tag:        *"main" | string
-			digest:     *"sha256:674fa8393122cb550d5c2fa4ddae5e13989387f27d63db98e6c23272849a551e" | string
+			digest:     *"sha256:9ea5502a34abf73a1f592f16a6528fe5780ccfe0facbe6569cd60991276a7940" | string
 		}
 		replicas: *1 | int & >0
 		port:     *8080 | int & >0 & <=65535
@@ -91,7 +91,7 @@ import (
 		image: timoniv1.#Image & {
 			repository: *"docker.io/opensign/opensign" | string
 			tag:        *"main" | string
-			digest:     *"sha256:093910c698c135e272a794ec1df81324c584b0c1011bb95da0c04ff22adb45ac" | string
+			digest:     *"sha256:af9cb6173cdb40cba70f9608be33a032e37973f34996de0ca70777cef659c1dc" | string
 		}
 		replicas: *1 | int & >0
 		port:     *3000 | int & >0 & <=65535
@@ -143,8 +143,8 @@ import (
 		enabled: *true | bool
 		image: timoniv1.#Image & {
 			repository: *"docker.io/library/mongo" | string
-			tag:        *"9.0.8" | string
-			digest:     *"sha256:20af90d0f14159e5532a4929608bc7cd9ecd718d3bae9d2f5457f4f0c509e3dc" | string
+			tag:        *"9.0.9" | string
+			digest:     *"sha256:798193aa1672bb8afd04afd2d1cca5db88e9f2f4a269215e984fbb9ecebcdee5" | string
 		}
 		port: *27017 | int & >0 & <=65535
 		resources:          timoniv1.#ResourceRequirements
@@ -215,7 +215,7 @@ import (
 		backoffLimit:               *1 | int
 		archivePrefix:              *"opensign" | string
 		images: {
-			mongodb:  *"docker.io/library/mongo:9.0.8" | string
+			mongodb:  *"docker.io/library/mongo:9.0.9" | string
 			uploader: *"docker.io/helmforge/mc:1.0.0" | string
 		}
 		resources: timoniv1.#ResourceRequirements

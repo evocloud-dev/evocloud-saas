@@ -8,9 +8,9 @@
 - **Official Website:** [https://www.opensignlabs.com/](https://www.opensignlabs.com/)
 - **Upstream Project:** [https://github.com/OpenSignLabs/OpenSign](https://github.com/OpenSignLabs/OpenSign)
 - **Container Base:**
-  - OpenSign Server (Backend API): `docker.io/opensign/opensignserver:main` (`docker.io/opensign/opensignserver:main@sha256:49819bc883aa5b0053106f2d60d49334231c723cc37c01a304a9322e46bfc06f`)
-  - OpenSign Client (Frontend Web): `docker.io/opensign/opensign:main` (`docker.io/opensign/opensign:main@sha256:093910c698c135e272a794ec1df81324c584b0c1011bb95da0c04ff22adb45ac`)
-  - MongoDB Database: `docker.io/library/mongo:9.0.8` (`docker.io/library/mongo:9.0.8@sha256:b035239e35453a1103de0e37ea4ddd8cce024abf295cfac5e51ed34cb98f7ef7`)
+  - OpenSign Server (Backend API): `docker.io/opensign/opensignserver:main` (`docker.io/opensign/opensignserver:main@sha256:9ea5502a34abf73a1f592f16a6528fe5780ccfe0facbe6569cd60991276a7940`)
+  - OpenSign Client (Frontend Web): `docker.io/opensign/opensign:main` (`docker.io/opensign/opensign:main@sha256:af9cb6173cdb40cba70f9608be33a032e37973f34996de0ca70777cef659c1dc`)
+  - MongoDB Database: `docker.io/library/mongo:9.0.9` (`docker.io/library/mongo:9.0.9@sha256:798193aa1672bb8afd04afd2d1cca5db88e9f2f4a269215e984fbb9ecebcdee5`)
   - S3 Uploader (Backup): `docker.io/helmforge/mc:1.0.0`
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
@@ -118,7 +118,7 @@ timoni -n default delete opensign
 | `server.enabled` | bool | `true` | Deploy OpenSign backend server |
 | `server.image.repository` | string | `docker.io/opensign/opensignserver` | Server container image repository |
 | `server.image.tag` | string | `main` | Upstream container image tag |
-| `server.image.digest` | string | `sha256:49819bc883aa5b0053106f2d60d49334231c723cc37c01a304a9322e46bfc06f` | Immutable image manifest digest |
+| `server.image.digest` | string | `sha256:9ea5502a34abf73a1f592f16a6528fe5780ccfe0facbe6569cd60991276a7940` | Immutable image manifest digest |
 | `server.replicas` | int | `1` | Number of backend server replicas (singleton recommended for migrations) |
 | `server.port` | int | `8080` | Internal server container HTTP port |
 | `server.resources` | object | `{requests: {cpu: "200m", memory: "256Mi"}, limits: {cpu: "1000m", memory: "1Gi"}}` | Server container CPU/memory limits |
@@ -127,7 +127,7 @@ timoni -n default delete opensign
 | `client.enabled` | bool | `true` | Deploy OpenSign frontend client |
 | `client.image.repository` | string | `docker.io/opensign/opensign` | Client container image repository |
 | `client.image.tag` | string | `main` | Upstream container image tag |
-| `client.image.digest` | string | `sha256:093910c698c135e272a794ec1df81324c584b0c1011bb95da0c04ff22adb45ac` | Immutable image manifest digest |
+| `client.image.digest` | string | `sha256:af9cb6173cdb40cba70f9608be33a032e37973f34996de0ca70777cef659c1dc` | Immutable image manifest digest |
 | `client.replicas` | int | `1` | Number of frontend client replicas |
 | `client.port` | int | `3000` | Internal client container HTTP port |
 | `client.autoscaling.enabled` | bool | `false` | Enable Horizontal Pod Autoscaler for frontend |
@@ -136,7 +136,7 @@ timoni -n default delete opensign
 | `client.podDisruptionBudget.enabled` | bool | `false` | Enable PodDisruptionBudget for frontend |
 | `mongodb.enabled` | bool | `true` | Deploy internal MongoDB instance |
 | `mongodb.image.repository` | string | `docker.io/library/mongo` | MongoDB container image repository |
-| `mongodb.image.tag` | string | `9.0.8` | MongoDB container image tag |
+| `mongodb.image.tag` | string | `9.0.9` | MongoDB container image tag |
 | `mongodb.persistence.size` | string | `10Gi` | MongoDB persistent storage size |
 | `externalMongodb.enabled` | bool | `false` | Connect to an external MongoDB database |
 | `externalMongodb.uri` | string | `""` | Connection URI for external MongoDB |
@@ -204,6 +204,11 @@ values: {
 - [Timoni Documentation](https://timoni.sh)
 
 ## Changelog
+
+### 0.1.2 - 2026-12-31
+- **Changed:** Updated OpenSign Server (`docker.io/opensign/opensignserver:main`) digest to `sha256:9ea5502a34abf73a1f592f16a6528fe5780ccfe0facbe6569cd60991276a7940`.
+- **Changed:** Updated OpenSign Client (`docker.io/opensign/opensign:main`) digest to `sha256:af9cb6173cdb40cba70f9608be33a032e37973f34996de0ca70777cef659c1dc`.
+- **Changed:** Upgraded MongoDB container image from `9.0.8` to `9.0.9` (`docker.io/library/mongo:9.0.9@sha256:798193aa1672bb8afd04afd2d1cca5db88e9f2f4a269215e984fbb9ecebcdee5`).
 
 ### 0.1.1 - 2026-11-09
 - **Changed:** Upgraded OpenSign to release `3.1.0` using official upstream `main` tag locked to immutable SHA256 digests.

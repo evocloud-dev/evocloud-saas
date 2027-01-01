@@ -9,14 +9,14 @@ values: {
 		image: {
 			repository: "docker.io/opensign/opensignserver"
 			tag:        "main"
-			digest:     "sha256:49819bc883aa5b0053106f2d60d49334231c723cc37c01a304a9322e46bfc06f"
+			digest:     "sha256:9ea5502a34abf73a1f592f16a6528fe5780ccfe0facbe6569cd60991276a7940"
 		}
 	}
 	client: {
 		image: {
 			repository: "docker.io/opensign/opensign"
 			tag:        "main"
-			digest:     "sha256:093910c698c135e272a794ec1df81324c584b0c1011bb95da0c04ff22adb45ac"
+			digest:     "sha256:af9cb6173cdb40cba70f9608be33a032e37973f34996de0ca70777cef659c1dc"
 		}
 	}
 	test: {
