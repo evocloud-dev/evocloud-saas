@@ -11,7 +11,7 @@ values: {
 	image: {
 		repository: "ghcr.io/paperless-ngx/paperless-ngx"
 		pullPolicy: "IfNotPresent"
-		tag:        "3.3.4"
+		tag:        "3.6.3"
 	}
 	env: {
 		TZ: "UTC"
