@@ -4,7 +4,7 @@
 [Plane](https://plane.so/) provides project management and knowledge management for teams and agents. Plane brings projects, docs, and AI-powered workflows into one unified workspace so teams and agents can plan, execute, and stay aligned.
 
 ## Application Information
-- **Version:** v2.6.3
+- **Version:** v4.3.0
 - **Official Website:** [https://plane.so/](https://plane.so/)
 - **Upstream Project:** [https://github.com/makeplane/plane](https://github.com/makeplane/plane)
 - **Container Images:**
@@ -15,13 +15,13 @@
   - Live Collaboration Server: `artifacts.plane.so/makeplane/live-commercial`
   - Monitor Telemetry: `artifacts.plane.so/makeplane/monitor-commercial`
   - Plane AI (Pi): `artifacts.plane.so/makeplane/plane-pi-commercial`
-  - Iframely Media Embeds: `artifacts.plane.so/makeplane/iframely:v1.2.0`
+  - Iframely Media Embeds: `artifacts.plane.so/makeplane/iframely:v2.5.10`
   - Silo Integrations: `artifacts.plane.so/makeplane/silo-commercial`
   - Email Service: `artifacts.plane.so/makeplane/email-commercial`
   - PostgreSQL Database: [docker.io/library/postgres](https://hub.docker.com/_/postgres) (`postgres:18.6-alpine`)
   - Valkey / Redis Cache: [docker.io/valkey/valkey](https://hub.docker.com/r/valkey/valkey) (`valkey/valkey:9.1.2-alpine`)
-  - RabbitMQ Message Broker: [docker.io/library/rabbitmq](https://hub.docker.com/_/rabbitmq) (`rabbitmq:4.3.5-management-alpine`)
-  - OpenSearch Vector & Search Engine: [docker.io/opensearchproject/opensearch](https://hub.docker.com/r/opensearchproject/opensearch) (`opensearchproject/opensearch:3.8.0`)
+  - RabbitMQ Message Broker: [docker.io/library/rabbitmq](https://hub.docker.com/_/rabbitmq) (`rabbitmq:4.4.2-management-alpine`)
+  - OpenSearch Vector & Search Engine: [docker.io/opensearchproject/opensearch](https://hub.docker.com/r/opensearchproject/opensearch) (`opensearchproject/opensearch:3.9.0`)
   - MinIO S3 Object Storage: [docker.io/minio/minio](https://hub.docker.com/r/minio/minio) (`minio/minio:latest`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Enterprise Workload
 
@@ -30,13 +30,13 @@
 - **Backend Core API (`plane-api-wl`):** Primary Django REST framework application server (`artifacts.plane.so/makeplane/backend-commercial`) managing issues, cycles, modules, roadmaps, and authorization.
 - **Automation Consumer (`plane-automation-consumer-wl`):** Background worker consuming event streams from RabbitMQ (`plane.event_stream`) to process issue automations, auto-closures, and webhook dispatches.
 - **Celery Beat Worker (`plane-beat-worker-wl`):** Periodic scheduler executing time-based recurring maintenance tasks, SLA reminders, and digest dispatches.
-- **Iframely Embed Service (`plane-iframely-wl`):** Dedicated oEmbed parser and rich card preview generator (`artifacts.plane.so/makeplane/iframely:v1.2.0`).
+- **Iframely Embed Service (`plane-iframely-wl`):** Dedicated oEmbed parser and rich card preview generator (`artifacts.plane.so/makeplane/iframely:v2.5.10`).
 - **Live Server (`plane-live-wl`):** High-concurrency WebSocket and real-time collaboration gateway (`artifacts.plane.so/makeplane/live-commercial`) maintaining presence and live updates.
 - **MinIO Object Storage (`plane-minio`):** Dedicated S3-compatible local blob store StatefulSet managing user avatars, issue attachments, and document uploads.
 - **Monitor Daemon (`plane-monitor-wl`):** Telemetry, health check, and system diagnostics StatefulSet (`artifacts.plane.so/makeplane/monitor-commercial`) with dedicated local storage (`100Mi`).
-- **OpenSearch Cluster (`plane-opensearch-wl`):** Distributed search engine and high-dimensional vector store (`opensearchproject/opensearch:3.8.0`) indexing workspace items and storing AI embeddings (`1536` dimensions), running as unprivileged UID `1000`.
+- **OpenSearch Cluster (`plane-opensearch-wl`):** Distributed search engine and high-dimensional vector store (`opensearchproject/opensearch:3.9.0`) indexing workspace items and storing AI embeddings (`1536` dimensions), running as unprivileged UID `1000`.
 - **PostgreSQL Database (`plane-pgdb-wl`):** Primary relational database StatefulSet (`postgres:18.6-alpine`) storing application schema and Plane AI data (`plane_pi`), running securely as UID `70`.
-- **RabbitMQ Message Broker (`plane-rabbitmq-wl`):** AMQP message broker StatefulSet (`rabbitmq:4.3.5-management-alpine`) managing task queues, background workers, and automation event streams, running as UID `999`.
+- **RabbitMQ Message Broker (`plane-rabbitmq-wl`):** AMQP message broker StatefulSet (`rabbitmq:4.4.2-management-alpine`) managing task queues, background workers, and automation event streams, running as UID `999`.
 - **Valkey / Redis Cache (`plane-redis-wl`):** High-throughput in-memory key-value cache StatefulSet (`valkey/valkey:9.1.2-alpine`) managing session caching, rate limiting, and pub/sub channels, running as UID `999`.
 - **Transactional Outbox Poller (`plane-outbox-poller-wl`):** Poller service ensuring reliable at-least-once message dispatch from PostgreSQL to RabbitMQ.
 - **Plane AI Core API (`plane-pi-api-wl`):** AI service gateway (`artifacts.plane.so/makeplane/plane-pi-commercial`) orchestrating LLM interactions across OpenAI, Claude, Groq, Cohere, custom self-hosted models, and embedding providers.
@@ -68,7 +68,7 @@ To deploy with customized values, create a `my-values.cue` file:
 package main
 
 values: {
-	planeVersion: "v2.6.3"
+	planeVersion: "v4.3.0"
 
 	license: {
 		licenseServer: "https://prime.plane.so"
@@ -130,7 +130,7 @@ timoni -n default delete plane
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `planeVersion` | string | `v2.6.3` | Application version tag of Plane Enterprise |
+| `planeVersion` | string | `v4.3.0` | Application version tag of Plane Enterprise |
 | `dockerRegistry.enabled` | bool | `false` | Enable private Docker registry authentication |
 | `dockerRegistry.registry` | string | `index.docker.io/v1/` | Container image registry endpoint |
 | `dockerRegistry.existingSecret` | string | `""` | Existing Kubernetes Secret for registry credentials |
@@ -151,10 +151,10 @@ timoni -n default delete plane
 | `services.postgres.image` | string | `postgres:18.6-alpine` | Container image for PostgreSQL database |
 | `services.postgres.volumeSize` | string | `2Gi` | Storage size for PostgreSQL persistent volume |
 | `services.rabbitmq.local_setup` | bool | `true` | Deploy internal RabbitMQ StatefulSet |
-| `services.rabbitmq.image` | string | `rabbitmq:4.3.5-management-alpine` | Container image for RabbitMQ broker |
+| `services.rabbitmq.image` | string | `rabbitmq:4.4.2-management-alpine` | Container image for RabbitMQ broker |
 | `services.rabbitmq.volumeSize` | string | `100Mi` | Storage size for RabbitMQ persistent volume |
 | `services.opensearch.local_setup` | bool | `true` | Deploy internal OpenSearch StatefulSet |
-| `services.opensearch.image` | string | `opensearchproject/opensearch:3.8.0` | Container image for OpenSearch cluster |
+| `services.opensearch.image` | string | `opensearchproject/opensearch:3.9.0` | Container image for OpenSearch cluster |
 | `services.opensearch.volumeSize` | string | `5Gi` | Storage size for OpenSearch persistent volume |
 | `services.minio.local_setup` | bool | `true` | Deploy internal MinIO S3 object storage |
 | `services.minio.image` | string | `minio/minio:latest` | Container image for MinIO server |
@@ -220,6 +220,14 @@ values: {
 - [Official Plane Repository](https://github.com/makeplane/plane)
 - [Plane Documentation](https://docs.plane.so/)
 - [Timoni Documentation](https://timoni.sh)
+
+## Changelog
+
+### 0.1.3 - 2026-12-31
+- **Changed:** Upgraded Plane Enterprise (`planeVersion`) from `v2.6.3` to `v4.3.0`.
+- **Changed:** Upgraded Iframely image from `v1.2.0` to `v2.5.10` (`artifacts.plane.so/makeplane/iframely:v2.5.10`).
+- **Changed:** Upgraded RabbitMQ image from `4.3.5-management-alpine` to `4.4.2-management-alpine` (`rabbitmq:4.4.2-management-alpine`).
+- **Changed:** Upgraded OpenSearch image from `3.8.0` to `3.9.0` (`opensearchproject/opensearch:3.9.0`).
 
 ## Kubesec Scan Scores
 
