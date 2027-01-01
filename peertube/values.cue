@@ -49,7 +49,7 @@ values: {
 				// If missing, defaults to image.pullPolicy
 				pullPolicy: null
 				// Overrides the image tag whose default is the chart appVersion
-				tag:        "v8.2.4"
+				tag:        "v9.0.1"
 			}
 			resources: {
 				requests: {
@@ -507,7 +507,7 @@ values: {
 
 		// Enables Gateway API HTTPRoute
 		httpRoute: {
-			enabled: true
+			enabled: false
 			annotations: {}
 			parentRefs: []
 			// - name: my-gateway
