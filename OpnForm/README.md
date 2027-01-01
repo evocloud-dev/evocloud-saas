@@ -5,20 +5,20 @@
 
 
 ## Application Information
-- **Version:** 2.8.6
+- **Version:** 2.10.0
 - **Upstream Project:** [https://github.com/JhumanJ/OpnForm](https://github.com/JhumanJ/OpnForm)
 - **Container Base:**
-  - OpnForm API / Worker / Scheduler: [docker.io/jhumanj/opnform-api](https://hub.docker.com/r/jhumanj/opnform-api) (`jhumanj/opnform-api:2.8.6`)
-  - OpnForm UI (Nuxt 4): [docker.io/jhumanj/opnform-client](https://hub.docker.com/r/jhumanj/opnform-client) (`jhumanj/opnform-client:2.8.6`)
-  - Standalone Reverse Proxy (NGINX): [docker.io/library/nginx](https://hub.docker.com/_/nginx) (`nginx:1.31.10-alpine`)
+  - OpnForm API / Worker / Scheduler: [docker.io/jhumanj/opnform-api](https://hub.docker.com/r/jhumanj/opnform-api) (`jhumanj/opnform-api:2.10.0`)
+  - OpnForm UI (Nuxt 4): [docker.io/jhumanj/opnform-client](https://hub.docker.com/r/jhumanj/opnform-client) (`jhumanj/opnform-client:2.10.0`)
+  - Standalone Reverse Proxy (NGINX): [docker.io/library/nginx](https://hub.docker.com/_/nginx) (`nginx:1.31.11-alpine`)
   - PostgreSQL Database: [docker.io/library/postgres](https://hub.docker.com/_/postgres) (`postgres:19.0-trixie`)
   - Valkey / Redis Cache & Queue: [docker.io/valkey/valkey](https://hub.docker.com/r/valkey/valkey) (`valkey:9.2`)
 - **Deployment Type:** Timoni Module / Kubernetes Cloud-Native Workload
 
 ## Components
-- **OpnForm API (`apiDeploy`, `apiSvc`):** Laravel PHP-FPM backend running `jhumanj/opnform-api:2.8.6` on FastCGI port `9000`, with init containers verifying PostgreSQL and Redis reachability prior to startup.
-- **OpnForm UI (`uiDeploy`, `uiSvc`):** Nuxt 4 SSR frontend running `jhumanj/opnform-client:2.8.6` as non-root (`65510:65510`) on port `3000`.
-- **Standalone NGINX Proxy (`nginxDeploy`, `nginxSvc`):** Dedicated `nginx:1.31.10-alpine` Deployment and ClusterIP Service on port `80` translating HTTP traffic to the UI (`:3000`) and API FastCGI (`:9000`), with `/nginx-health` probes.
+- **OpnForm API (`apiDeploy`, `apiSvc`):** Laravel PHP-FPM backend running `jhumanj/opnform-api:2.10.0` on FastCGI port `9000`, with init containers verifying PostgreSQL and Redis reachability prior to startup.
+- **OpnForm UI (`uiDeploy`, `uiSvc`):** Nuxt 4 SSR frontend running `jhumanj/opnform-client:2.10.0` as non-root (`65510:65510`) on port `3000`.
+- **Standalone NGINX Proxy (`nginxDeploy`, `nginxSvc`):** Dedicated `nginx:1.31.11-alpine` Deployment and ClusterIP Service on port `80` translating HTTP traffic to the UI (`:3000`) and API FastCGI (`:9000`), with `/nginx-health` probes.
 - **Queue Worker (`workerDeploy`):** Asynchronous Laravel queue processor (`php artisan queue:work`) with `60s` graceful termination for emails, exports, and webhooks.
 - **Scheduler (`schedulerDeploy`):** Strictly single-replica Laravel cron runner (`php artisan schedule:work`) with `app:scheduler-status` health checks.
 - **Database Migration Job (`migrateJob`):** One-shot Kubernetes Job executing `php artisan migrate --force --isolated=75 --no-interaction`.
@@ -107,7 +107,7 @@ timoni -n default delete opnform
 | `opnform.extraEnvFrom` | list | `[]` | Additional `envFrom` Secret or ConfigMap sources |
 | `api.replicaCount` | int | `1` | Number of API PHP-FPM pod replicas |
 | `api.image.repository` | string | `"jhumanj/opnform-api"` | OpnForm API container image repository |
-| `api.image.tag` | string | `"2.8.6"` | OpnForm API container image tag |
+| `api.image.tag` | string | `"2.10.0"` | OpnForm API container image tag |
 | `api.image.digest` | string | `""` | Optional immutable OCI image digest |
 | `api.image.pullPolicy` | string | `"IfNotPresent"` | Kubernetes image pull policy |
 | `api.php.memoryLimit` | string | `"1G"` | PHP memory limit (`PHP_MEMORY_LIMIT`) |
@@ -127,7 +127,7 @@ timoni -n default delete opnform
 | `api.probes.*` | map | enabled | Startup, liveness, and readiness probes (`php artisan about`) |
 | `ui.replicaCount` | int | `1` | Number of Nuxt UI pod replicas |
 | `ui.image.repository` | string | `"jhumanj/opnform-client"` | OpnForm UI container image repository |
-| `ui.image.tag` | string | `"2.8.6"` | OpnForm UI container image tag |
+| `ui.image.tag` | string | `"2.10.0"` | OpnForm UI container image tag |
 | `ui.image.digest` | string | `""` | Optional immutable OCI image digest |
 | `ui.image.pullPolicy` | string | `"IfNotPresent"` | Kubernetes image pull policy |
 | `ui.resources.requests.cpu` | string | `"100m"` | CPU request for the UI container |
@@ -145,7 +145,7 @@ timoni -n default delete opnform
 | `ui.securityContext.*` | map | `drop: ["ALL"]` | Container security context for UI (`allowPrivilegeEscalation: false`) |
 | `nginx.replicaCount` | int | `1` | Number of standalone NGINX proxy pod replicas |
 | `nginx.image.repository` | string | `"nginx"` | Standalone NGINX container image repository |
-| `nginx.image.tag` | string | `"1.31.10-alpine"` | Standalone NGINX container image tag |
+| `nginx.image.tag` | string | `"1.31.11-alpine"` | Standalone NGINX container image tag |
 | `nginx.image.digest` | string | `""` | Optional immutable OCI image digest |
 | `nginx.image.pullPolicy` | string | `"IfNotPresent"` | Kubernetes image pull policy |
 | `nginx.resources.requests.cpu` | string | `"50m"` | CPU request for NGINX |
@@ -161,12 +161,12 @@ timoni -n default delete opnform
 | `nginx.probes.*` | map | enabled | Startup, liveness, and readiness HTTP probes on `/nginx-health` |
 | `worker.enabled` | bool | `true` | Deploy background Laravel queue worker |
 | `worker.replicaCount` | int | `1` | Number of queue worker replicas |
-| `worker.image.*` | map | `jhumanj/opnform-api:2.8.6` | Queue worker container image configuration |
+| `worker.image.*` | map | `jhumanj/opnform-api:2.10.0` | Queue worker container image configuration |
 | `worker.terminationGracePeriodSeconds` | int | `60` | Graceful shutdown window for in-flight queue jobs |
 | `worker.resources.*` | map | `100m/256Mi` – `1000m/1Gi` | CPU and memory requests/limits for queue worker |
 | `worker.probes.*` | map | enabled | Startup and liveness probes (`pgrep -f "php artisan queue:work"`) |
 | `scheduler.enabled` | bool | `true` | Deploy single-replica Laravel cron scheduler |
-| `scheduler.image.*` | map | `jhumanj/opnform-api:2.8.6` | Scheduler container image configuration |
+| `scheduler.image.*` | map | `jhumanj/opnform-api:2.10.0` | Scheduler container image configuration |
 | `scheduler.resources.*` | map | `50m/128Mi` – `200m/256Mi` | CPU and memory requests/limits for scheduler |
 | `scheduler.probes.*` | map | enabled | Startup and liveness probes (`app:scheduler-status --mode=check`) |
 | `migration.enabled` | bool | `true` | Run database migration Job on deployment |
@@ -329,6 +329,11 @@ values: {
 - [Timoni Documentation](https://timoni.sh)
 
 ## Changelog
+
+### 0.1.1 - 2026-12-31
+- **Changed:** Upgraded OpnForm API, Worker, and Scheduler container images from `2.8.6` to `2.10.0` (`jhumanj/opnform-api:2.10.0`).
+- **Changed:** Upgraded OpnForm UI container image from `2.8.6` to `2.10.0` (`jhumanj/opnform-client:2.10.0`).
+- **Changed:** Upgraded NGINX reverse proxy image from `1.31.10-alpine` to `1.31.11-alpine` (`nginx:1.31.11-alpine`).
 
 ### 0.1.0 - 2026-12-01
 - **Added:** Standalone NGINX reverse proxy Deployment (`nginx:1.31.10-alpine`), HorizontalPodAutoscaler (`api`, `ui`, `nginx`), PodDisruptionBudget (`api`, `ui`, `nginx`), and shared `opnform-storage` PersistentVolumeClaim.

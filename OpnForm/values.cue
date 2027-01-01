@@ -57,7 +57,7 @@ values: {
 		// -- Official OpnForm API container image (PHP-FPM).
 		image: {
 			repository: "jhumanj/opnform-api"
-			tag:        "2.8.6"
+			tag:        "2.10.0"
 			digest:     ""
 			pullPolicy: "IfNotPresent"
 		}
@@ -132,7 +132,7 @@ values: {
 		// -- Official OpnForm Client container image.
 		image: {
 			repository: "jhumanj/opnform-client"
-			tag:        "2.8.6"
+			tag:        "2.10.0"
 			digest:     ""
 			pullPolicy: "IfNotPresent"
 		}
@@ -222,7 +222,7 @@ values: {
 		// -- NGINX reverse proxy image translating HTTP to UI (:3000) and API FastCGI (:9000).
 		image: {
 			repository: "nginx"
-			tag:        "1.31.10-alpine"
+			tag:        "1.31.11-alpine"
 			digest:     ""
 			pullPolicy: "IfNotPresent"
 		}
@@ -289,7 +289,7 @@ values: {
 
 		image: {
 			repository: "jhumanj/opnform-api"
-			tag:        "2.8.6"
+			tag:        "2.10.0"
 			digest:     ""
 			pullPolicy: "IfNotPresent"
 		}
@@ -336,7 +336,7 @@ values: {
 
 		image: {
 			repository: "jhumanj/opnform-api"
-			tag:        "2.8.6"
+			tag:        "2.10.0"
 			digest:     ""
 			pullPolicy: "IfNotPresent"
 		}
@@ -658,7 +658,7 @@ values: {
 	// =========================================================================
 	gatewayAPI: {
 		// -- Render Gateway API HTTPRoute.
-		enabled: true
+		enabled: false
 		// -- Additional HTTPRoute annotations.
 		annotations: {}
 		// -- Additional HTTPRoute labels.

@@ -4,27 +4,27 @@ package main
 values: {
 	api: image: {
 		repository: *"jhumanj/opnform-api" | string
-		tag:        *"latest" | string
+		tag:        *"2.10.0" | string
 		digest:     *"" | string
 	}
 	nginx: image: {
 		repository: *"nginx" | string
-		tag:        *"1.31.10-alpine" | string
+		tag:        *"1.31.11-alpine" | string
 		digest:     *"" | string
 	}
 	ui: image: {
 		repository: *"jhumanj/opnform-client" | string
-		tag:        *"latest" | string
+		tag:        *"2.10.0" | string
 		digest:     *"" | string
 	}
 	worker: image: {
 		repository: *"jhumanj/opnform-api" | string
-		tag:        *"latest" | string
+		tag:        *"2.10.0" | string
 		digest:     *"" | string
 	}
 	scheduler: image: {
 		repository: *"jhumanj/opnform-api" | string
-		tag:        *"latest" | string
+		tag:        *"2.10.0" | string
 		digest:     *"" | string
 	}
 	postgresql: image: {
